@@ -2222,7 +2222,7 @@
           data-date-formatted="{{ event.event_date|date:'D, d M Y' }}"
           data-date-badge="{{ event.event_date|date:'D, d M' }}" data-image="{{ event.get_thumbnail_url }}"
           data-description="{{ event.description }}"
-          data-booked="{{ event.total_bookings|default_if_none:event.booking_set.count|default:'12' }}">
+          data-booked="{{ event.total_bookings|default_if_none:0 }}">
 
           <div class="card-image-wrapper">
             <img src="{{ event.get_thumbnail_url }}" alt="{{ event.title }}" class="event-card-img" loading="lazy">
@@ -2270,7 +2270,7 @@
           data-price="999" data-date="2026-10-15" data-date-formatted="Sat, 15 Oct 2026" data-date-badge="Sat, 15 Oct"
           data-image="{% static 'images/music.jpg' %}"
           data-description="Live concert featuring regional and national indie bands with state-of-the-art stage production."
-          data-booked="340">
+          data-booked="0">
           <div class="card-image-wrapper">
             <img src="{% static 'images/music.jpg' %}" alt="Music Festival" class="event-card-img">
             <div class="card-top-badges">
@@ -2308,7 +2308,7 @@
           data-price="499" data-date="2026-10-18" data-date-formatted="Sun, 18 Oct 2026" data-date-badge="Sun, 18 Oct"
           data-image="{% static 'images/comedy.jpg' %}"
           data-description="An evening of standup comedy with established and upcoming comedians delivering non-stop laughs."
-          data-booked="210">
+          data-booked="0">
           <div class="card-image-wrapper">
             <img src="{% static 'images/comedy.jpg' %}" alt="Standup Comedy" class="event-card-img">
             <div class="card-top-badges">
@@ -2346,7 +2346,7 @@
           data-city="Bengaluru" data-price="1499" data-date="2026-10-24" data-date-formatted="Sat, 24 Oct 2026"
           data-date-badge="Sat, 24 Oct" data-image="{% static 'images/tech.jpg' %}"
           data-description="Annual conference covering product engineering, startup growth, modern cloud architecture, and infrastructure."
-          data-booked="520">
+          data-booked="0">
           <div class="card-image-wrapper">
             <img src="{% static 'images/tech.jpg' %}" alt="Tech Summit" class="event-card-img">
             <div class="card-top-badges">
@@ -2578,7 +2578,7 @@
     <div class="reviews-trust-strip">
       <div class="trust-item">
         <div class="trust-icon">
-          <i class="fa-solid fa-shield-check"></i>
+          <i class="fa-solid fa-shield-halved"></i>
         </div>
         <div>
           <div class="trust-title">100% Genuine Passes</div>

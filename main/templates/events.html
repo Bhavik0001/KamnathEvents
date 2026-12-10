@@ -1012,7 +1012,7 @@
                      data-date-badge="{{ event.event_date|date:'D, d M' }}"
                      data-image="{{ event.get_thumbnail_url }}"
                      data-description="{{ event.description }}"
-                     data-booked="{{ event.total_bookings|default_if_none:event.booking_set.count|default:'12' }}">
+                     data-booked="{{ event.total_bookings|default_if_none:0 }}">
               
               <div class="card-image-wrapper">
                 <img src="{{ event.get_thumbnail_url }}" alt="{{ event.title }}" class="event-card-img" loading="lazy">
@@ -1075,7 +1075,7 @@
                    data-date-badge="Wed, 02 Sep"
                    data-image="{% static 'images/fashion.jpg' %}"
                    data-description="Experience the latest fashion trends, creative collections and stylish designs presented by talented designers."
-                   data-booked="13">
+                   data-booked="0">
             <div class="card-image-wrapper">
               <img src="{% static 'images/fashion.jpg' %}" alt="Gujarat Fashion Week" class="event-card-img" loading="lazy">
               <div class="card-top-badges">
@@ -1112,7 +1112,7 @@
                    data-date-badge="Sat, 15 Oct"
                    data-image="{% static 'images/music.jpg' %}"
                    data-description="Live concert featuring regional indie bands, acoustics, and electric performances with high-energy production."
-                   data-booked="340">
+                   data-booked="0">
             <div class="card-image-wrapper">
               <img src="{% static 'images/music.jpg' %}" alt="Ahmedabad Music Festival" class="event-card-img" loading="lazy">
               <div class="card-top-badges">
@@ -1149,7 +1149,7 @@
                    data-date-badge="Sun, 18 Oct"
                    data-image="{% static 'images/comedy.jpg' %}"
                    data-description="An evening of hilarious punchlines and standup routines with top comedians delivering non-stop laughs."
-                   data-booked="210">
+                   data-booked="0">
             <div class="card-image-wrapper">
               <img src="{% static 'images/comedy.jpg' %}" alt="Standup Comedy" class="event-card-img" loading="lazy">
               <div class="card-top-badges">
@@ -1186,7 +1186,7 @@
                    data-date-badge="Sat, 24 Oct"
                    data-image="{% static 'images/tech.jpg' %}"
                    data-description="Annual conference covering product engineering, startup growth, and infrastructure with leading innovators."
-                   data-booked="520">
+                   data-booked="0">
             <div class="card-image-wrapper">
               <img src="{% static 'images/tech.jpg' %}" alt="Tech Summit" class="event-card-img" loading="lazy">
               <div class="card-top-badges">

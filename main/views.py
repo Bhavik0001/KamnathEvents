@@ -16,7 +16,41 @@ from .models import Subscribe
 from .models import Event
 from .models import Category
 from .models import Booking
-from django.db.models import Count, Sum, F
+from django.db import transaction
+from django.db.models import Count, Sum, F, Prefetch, Q
+
+
+def consolidate_duplicate_bookings():
+    """Merge duplicate active (non-cancelled) bookings for the same user and event into one record."""
+    active_bookings = list(
+        Booking.objects.exclude(status="Cancelled").order_by("id")
+    )
+    grouped = {}
+    for b in active_bookings:
+        key = (getattr(b, "user_id", None), getattr(b, "event_id", None))
+        grouped.setdefault(key, []).append(b)
+
+    if not any(len(items) > 1 for items in grouped.values()):
+        return
+
+    with transaction.atomic():
+        for items in grouped.values():
+            if len(items) <= 1:
+                continue
+            primary = items[0]
+            total_qty = sum(int(getattr(item, "quantity", 1) or 1) for item in items)
+            dates = [item.booking_date for item in items if item.booking_date]
+            any_confirmed = any((item.status or "") == "Confirmed" for item in items)
+
+            primary.quantity = total_qty
+            if dates:
+                primary.booking_date = max(dates)
+            if any_confirmed:
+                primary.status = "Confirmed"
+            primary.save(update_fields=["quantity", "booking_date", "status"])
+
+            duplicate_ids = [item.id for item in items[1:]]
+            Booking.objects.filter(id__in=duplicate_ids).delete()
 
 
 def is_admin_authenticated(request):
@@ -66,7 +100,7 @@ def ensure_default_events():
 def events(request):
     ensure_default_events()
     events = Event.objects.all().select_related("category").annotate(
-        total_bookings=Count("booking")
+        total_bookings=Count("booking", filter=~Q(booking__status="Cancelled"))
     ).order_by("event_date")
     categories = Category.objects.annotate(
         event_count=Count("event")
@@ -105,6 +139,8 @@ def about(request):
 def dashboard(request):
     if not is_admin_authenticated(request):
         return redirect("admin_login")
+
+    consolidate_duplicate_bookings()
 
     events = Event.objects.all()
     categories = Category.objects.annotate(
@@ -147,11 +183,16 @@ def dashboard(request):
         total=Sum(F("event__price") * F("quantity"))
     )["total"] or 0
 
-    # Event performance
+    # Event performance (with prefetched bookings & customers for View modal)
     event_performance = Event.objects.annotate(
         total_bookings=Count("booking")
     ).select_related(
         "category"
+    ).prefetch_related(
+        Prefetch(
+            "booking_set",
+            queryset=Booking.objects.select_related("user").order_by("id")
+        )
     ).order_by("-total_bookings")
 
     # ==========================
@@ -312,7 +353,7 @@ def index(request):
 
     ensure_default_events()
     events = Event.objects.all().select_related("category").annotate(
-        total_bookings=Count("booking")
+        total_bookings=Count("booking", filter=~Q(booking__status="Cancelled"))
     ).order_by("-total_bookings", "-id")[:6]
     spotlight_events = events[:4]
     categories = Category.objects.annotate(
@@ -695,20 +736,38 @@ def book_event(request, event_id):
     except (ValueError, TypeError):
         qty = 1
 
-    # Create a single consolidated booking with quantity
-    booking = Booking.objects.create(
-        user=user,
-        event=event,
-        quantity=qty,
-        booking_date=timezone.now().date(),
-        status="Confirmed"
+    # Consolidate with an existing active booking if the same user books the same event again
+    existing_booking = (
+        Booking.objects.filter(user=user, event=event)
+        .exclude(status="Cancelled")
+        .order_by("id")
+        .first()
     )
+
+    if existing_booking:
+        existing_booking.quantity = int(getattr(existing_booking, "quantity", 1) or 1) + qty
+        existing_booking.booking_date = timezone.now().date()
+        existing_booking.status = "Confirmed"
+        existing_booking.save(update_fields=["quantity", "booking_date", "status"])
+        booking = existing_booking
+        request.session["booking_success"] = (
+            f"Added {qty} more pass{'es' if qty > 1 else ''} to your existing booking for "
+            f"{event.title}! Total: {booking.quantity} passes."
+        )
+    else:
+        # Create a single consolidated booking with quantity
+        booking = Booking.objects.create(
+            user=user,
+            event=event,
+            quantity=qty,
+            booking_date=timezone.now().date(),
+            status="Confirmed"
+        )
+        qty_text = f" ({qty} passes)" if qty > 1 else ""
+        request.session["booking_success"] = f"Booking Confirmed for {event.title}{qty_text}! Your official pass is ready."
 
     # Save primary ticket ID in session for download
     request.session["ticket_id"] = booking.id
-
-    qty_text = f" ({qty} passes)" if qty > 1 else ""
-    request.session["booking_success"] = f"Booking Confirmed for {event.title}{qty_text}! Your official pass is ready."
     request.session["booking_confirmed"] = True
 
     # Immediate redirect to user's tickets page
@@ -782,6 +841,8 @@ def user_cancel_booking(request, booking_id):
 def my_bookings(request):
     if "user_id" not in request.session:
         return redirect("index")
+
+    consolidate_duplicate_bookings()
 
     user_id = request.session.get("user_id")
     user_bookings = Booking.objects.filter(

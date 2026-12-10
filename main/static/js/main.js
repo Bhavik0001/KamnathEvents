@@ -474,8 +474,9 @@
                           'Experience an exhilarating live show featuring talented performers, state-of-the-art acoustics, and seamless digital access.';
 
       const bookedElem = card.querySelector('.booked-count-badge');
-      const booked = card.getAttribute('data-booked') ||
-                     (bookedElem ? bookedElem.textContent.replace(/[^0-9]/g, '') : '') || '18';
+      const bookedAttr = card.getAttribute('data-booked');
+      const booked = (bookedAttr !== null && bookedAttr !== '') ? bookedAttr :
+                     ((bookedElem ? bookedElem.textContent.replace(/[^0-9]/g, '') : '') || '0');
 
       return {
         id,

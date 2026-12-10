@@ -2795,7 +2795,7 @@
       </div>
     </aside>
 
-    <script src="{% static 'js/main.js' %}?v=20261029_fix" defer></script>
+    <script src="{% static 'js/main.js' %}?v=20261210_dyn" defer></script>
     <script src="{% static 'js/auth.js' %}?v=20261029_fix" defer></script>
     <script src="{% static 'js/events-filter.js' %}?v=20261029_fix" defer></script>
     <script src="{% static 'js/wishlist.js' %}?v=20261029_fix" defer></script>
@@ -2850,8 +2850,9 @@
             'Join us for this exciting live experience featuring top performers, verified digital QR ticketing, and guaranteed admission.';
 
           var bookedElem = card.querySelector('.booked-count-badge');
-          var booked = card.getAttribute('data-booked') ||
-            (bookedElem ? bookedElem.textContent.replace(/[^0-9]/g, '') : '') || '18';
+          var bookedAttr = card.getAttribute('data-booked');
+          var booked = (bookedAttr !== null && bookedAttr !== '') ? bookedAttr :
+            ((bookedElem ? bookedElem.textContent.replace(/[^0-9]/g, '') : '') || '0');
 
           // Populate modal fields
           var modalImg = document.getElementById('eventDetailImg');
@@ -2988,8 +2989,9 @@
             'Experience an exhilarating live show featuring talented performers, state-of-the-art acoustics, and guaranteed digital access.';
 
           var bookedElem = card.querySelector('.booked-count-badge');
-          var booked = card.getAttribute('data-booked') ||
-            (bookedElem ? bookedElem.textContent.replace(/[^0-9]/g, '') : '') || '18';
+          var bookedAttr = card.getAttribute('data-booked');
+          var booked = (bookedAttr !== null && bookedAttr !== '') ? bookedAttr :
+            ((bookedElem ? bookedElem.textContent.replace(/[^0-9]/g, '') : '') || '0');
 
           // 2. Populate lightbox fields
           var lightboxImg = document.getElementById('lightboxExpandedImg');

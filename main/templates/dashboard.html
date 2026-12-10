@@ -435,7 +435,12 @@
                         <tr>
                           <td>#{{ booking.id }}</td>
                           <td>{{ booking.user.name }}</td>
-                          <td>{{ booking.event.title }}</td>
+                          <td>
+                            {{ booking.event.title }}
+                            {% if booking.quantity > 1 %}
+                            <span class="badge badge-soft-primary ms-1">{{ booking.quantity }} Passes</span>
+                            {% endif %}
+                          </td>
                           <td>{{ booking.booking_date }}</td>
                           <td>
                             {% if booking.status == "Confirmed" %}
@@ -1421,6 +1426,7 @@
                       <th>Category</th>
                       <th>Bookings</th>
                       <th>Status</th>
+                      <th>Action</th>
                     </tr>
                   </thead>
 
@@ -1433,10 +1439,20 @@
                       <td>
                         <span class="badge badge-soft-success">Active</span>
                       </td>
+                      <td>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-coral"
+                          data-bs-toggle="modal"
+                          data-bs-target="#eventCustomersModal{{ event.id }}"
+                        >
+                          <i class="fa-regular fa-eye me-1"></i> View
+                        </button>
+                      </td>
                     </tr>
                     {% empty %}
                     <tr>
-                      <td colspan="4" class="text-center py-4">
+                      <td colspan="5" class="text-center py-4">
                         No events available.
                       </td>
                     </tr>
@@ -1445,6 +1461,99 @@
                 </table>
               </div>
             </div>
+
+            <!-- Event Customer Bookings Modals (Reports) -->
+            {% for event in event_performance %}
+            <div
+              class="modal fade"
+              id="eventCustomersModal{{ event.id }}"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <div>
+                      <h5 class="modal-title fw-bold mb-0">
+                        <i class="fa-solid fa-users me-2 text-danger"></i>{{ event.title }}
+                      </h5>
+                      <small class="text-secondary">
+                        {{ event.category.category_name }} • {{ event.event_date|date:"d M Y" }} • {{ event.total_bookings }} Booking{{ event.total_bookings|pluralize }}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      data-bs-dismiss="modal"
+                    ></button>
+                  </div>
+
+                  <div class="modal-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0">
+                        <thead>
+                          <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Passes</th>
+                            <th>Total Paid</th>
+                            <th>Booking Date</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {% for b in event.booking_set.all %}
+                          <tr>
+                            <td>#{{ b.id }}</td>
+                            <td>
+                              <div class="fw-semibold">{{ b.user.name }}</div>
+                              <small class="text-secondary">{{ b.user.email }}</small>
+                            </td>
+                            <td>
+                              <span class="badge badge-soft-primary">
+                                {{ b.quantity }} Pass{% if b.quantity > 1 %}es{% endif %}
+                              </span>
+                            </td>
+                            <td>₹{{ b.total_price|floatformat:0 }}</td>
+                            <td>{{ b.booking_date|date:"d M Y" }}</td>
+                            <td>
+                              {% if b.status == "Confirmed" %}
+                              <span class="badge badge-soft-success">Confirmed</span>
+                              {% elif b.status == "Pending" %}
+                              <span class="badge badge-soft-warning">Pending</span>
+                              {% elif b.status == "Cancelled" %}
+                              <span class="badge badge-soft-danger">Cancelled</span>
+                              {% else %}
+                              <span class="badge badge-soft-primary">{{ b.status }}</span>
+                              {% endif %}
+                            </td>
+                          </tr>
+                          {% empty %}
+                          <tr>
+                            <td colspan="6" class="text-center py-4 text-secondary">
+                              <i class="fa-regular fa-calendar-xmark d-block fs-4 mb-2 opacity-50"></i>
+                              No customers have booked this event yet.
+                            </td>
+                          </tr>
+                          {% endfor %}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="modal-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-bs-dismiss="modal"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
           </section>
         </div>
       </main>
