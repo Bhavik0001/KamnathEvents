@@ -894,10 +894,11 @@
          git push
 
       3. Pitfall: "git pull on server fails with 'Your local changes would be overwritten by merge'!"
-         Solution: This happens if you edited a file directly on PythonAnywhere.
-         To discard the server edits and match GitHub cleanly:
-         git reset --hard origin/main
+         Solution: Often caused by `collectstatic` modifying files inside `staticfiles/` on the server.
+         To clear `staticfiles/` changes without losing your database (`db.sqlite3`):
+         git checkout -- staticfiles/
          git pull origin main
+         (Only if you want to discard ALL server file edits completely: `git reset --hard origin/main`)
 
       4. Pitfall: "Events or database data missing on PythonAnywhere!"
          Solution: Remember that SQLite ('db.sqlite3') on your local PC is separate from the database 
@@ -1011,10 +1012,12 @@ B. VALIDATIONS THAT ARE MISSING / NOT YET ENFORCED (HONEST GAPS):
    4. Category Edit Duplicate Check (`edit_category`):
       - `add_category` checks for duplicate names, whereas `edit_category` does not
         check if the renamed category already exists.
-   5. Booking Capacity / Duplicate Booking / Past Event Guards (`book_event`):
-      - There is no venue seat-capacity limit field on `Event`, no check preventing
-        booking an event whose `event_date` has already passed, and no restriction
-        against booking the same event multiple times.
+   5. Booking Capacity / Past Event Guards (`book_event`):
+      - Note: Same-user + same-event active re-bookings ARE now automatically consolidated
+        into the existing booking (`quantity += qty` in `book_event()` and `consolidate_duplicate_bookings()`),
+        preventing duplicate customer rows in the Admin Dashboard.
+      - Still missing: Venue seat-capacity limit field on `Event` and server-side rejection
+        for booking an event whose `event_date` has already passed.
    6. HTTP Method & CSRF Check on GET Action URLs:
       - `book_event`, `confirm_booking`, `user_cancel_booking`, `delete_event`, and
         `delete_category` currently accept GET requests (anchor `<a href="...">` links)
@@ -1042,6 +1045,21 @@ B. VALIDATIONS THAT ARE MISSING / NOT YET ENFORCED (HONEST GAPS):
   aligning Category dropdown, Date filter chips, Sort dropdown, and Reset button cleanly.
 - Duplicate Toast Fix (`base.html`, `booking.js`, `main.js`): Removed duplicate inline
   `BookingController`, added init/debounce guards, and implemented toast deduplication.
+- Same-Event Booking Consolidation (`views.py`, `dashboard.html`, `tests.py`):
+  Re-booking the same event automatically merges pass quantities into a single active
+  `Booking` row (`consolidate_duplicate_bookings()`), keeping Admin Dashboard customer
+  lists clean without duplicate rows per event while preserving `Cancelled` history.
+- Reports Customer Modal (`views.py`, `dashboard.html`): Added a **View** button
+  beside Status in Reports -> Event Performance displaying a prefetched modal of all
+  customers who booked each event (ID, name, email, passes, total paid, date, status).
+- True Dynamic Booked Counts (`views.py`, `index.html`, `events.html`, `base.html`,
+  `main.js`): Excluded `"Cancelled"` bookings via `Count("booking", filter=~Q(booking__status="Cancelled"))`
+  and fixed `|default:'12'` / `'18'` fallbacks so unbooked events display `0 booked` accurately.
+- Trust Strip Icon Fix (`index.html`): Replaced Font Awesome Pro `fa-shield-check` with
+  Font Awesome 6 Free `fa-shield-halved` on the "100% Genuine Passes" card.
+- Academic Documentation & Schema Corrections: Prepared updated LJ University report
+  structure covering all 7 schema tables (`subscribe` added, `admin.email` removed,
+  `Event.venue` corrected to 100) and aligned UML diagrams.
 
 
 14. UNIQUE PROJECT & DOCUMENTATION TITLES (RECOMMENDATIONS)
