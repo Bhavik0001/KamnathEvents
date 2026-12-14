@@ -95,8 +95,8 @@
   .gold-shimmer-beams {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 12%, rgba(255, 230, 150, 0.38) 0%, rgba(248, 68, 100, 0.28) 25%, rgba(168, 85, 247, 0.22) 50%, rgba(56, 189, 248, 0.12) 70%, transparent 85%),
-      radial-gradient(circle at 75% 35%, rgba(248, 68, 100, 0.25) 0%, transparent 45%),
+    background: radial-gradient(circle at 50% 12%, rgba(255, 230, 150, 0.38) 0%, rgba(236, 160, 36, 0.28) 25%, rgba(168, 85, 247, 0.22) 50%, rgba(56, 189, 248, 0.12) 70%, transparent 85%),
+      radial-gradient(circle at 75% 35%, rgba(236, 160, 36, 0.25) 0%, transparent 45%),
       radial-gradient(circle at 25% 35%, rgba(56, 189, 248, 0.22) 0%, transparent 45%);
     mix-blend-mode: screen;
     animation: concertLaserSweep 8s ease-in-out infinite alternate;
@@ -128,7 +128,7 @@
   .gold-ambient-glow {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 70% 45% at 50% 88%, rgba(248, 68, 100, 0.32) 0%, rgba(168, 85, 247, 0.18) 35%, rgba(56, 189, 248, 0.1) 60%, transparent 78%);
+    background: radial-gradient(ellipse 70% 45% at 50% 88%, rgba(236, 160, 36, 0.32) 0%, rgba(168, 85, 247, 0.18) 35%, rgba(56, 189, 248, 0.1) 60%, transparent 78%);
     mix-blend-mode: color-dodge;
     animation: concertGlowPulse 7s ease-in-out infinite alternate;
     pointer-events: none;
@@ -165,8 +165,8 @@
   .gold-sparkle {
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle, #FFFFFF 0%, #FFA8B6 45%, #F84464 80%, transparent 100%);
-    box-shadow: 0 0 10px #FFFFFF, 0 0 18px rgba(248, 68, 100, 0.8), 0 0 26px rgba(168, 85, 247, 0.6);
+    background: radial-gradient(circle, #FFFFFF 0%, #FFA8B6 45%, #ECA024 80%, transparent 100%);
+    box-shadow: 0 0 10px #FFFFFF, 0 0 18px rgba(236, 160, 36, 0.8), 0 0 26px rgba(168, 85, 247, 0.6);
     opacity: 0;
     animation: concertSparkleFloat linear infinite;
   }
@@ -233,9 +233,9 @@
   }
 
   .hero-spotlight .hero-eyebrow {
-    background: rgba(248, 68, 100, 0.16) !important;
-    border: 1px solid rgba(248, 68, 100, 0.4) !important;
-    color: #F84464 !important;
+    background: rgba(236, 160, 36, 0.16) !important;
+    border: 1px solid rgba(236, 160, 36, 0.4) !important;
+    color: #ECA024 !important;
     font-weight: 700;
     letter-spacing: 0.05em;
     align-self: flex-start !important;
@@ -246,7 +246,7 @@
   .hero-city-italic {
     font-style: italic;
     font-family: 'Playfair Display', Georgia, serif;
-    background: linear-gradient(135deg, #FFFFFF 0%, #FFA8B6 50%, #F84464 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFA8B6 50%, #ECA024 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -299,10 +299,10 @@
   }
 
   .hero-spotlight .spotlight-nav-btn:hover {
-    background: #F84464 !important;
-    border-color: #E53554 !important;
+    background: #ECA024 !important;
+    border-color: #D88D12 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 14px rgba(248, 68, 100, 0.45);
+    box-shadow: 0 0 14px rgba(236, 160, 36, 0.45);
   }
 
   /* ==========================================================================
@@ -312,7 +312,7 @@
      ========================================================================== */
   [data-theme="dark"] body,
   html.dark body {
-    background-color: #12131A !important;
+    background-color: #151B2B !important;
     color: #FFFFFF !important;
   }
 
@@ -442,9 +442,9 @@
   html.dark .spotlight-card,
   [data-theme="dark"] .hero-spotlight .spotlight-card,
   html.dark .hero-spotlight .spotlight-card {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border: 1.5px solid #333547 !important;
-    box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(248, 68, 100, 0.16) !important;
+    box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.8), 0 0 20px rgba(236, 160, 36, 0.16) !important;
   }
 
   [data-theme="dark"] .event-card::before,
@@ -453,7 +453,7 @@
   html.dark .spotlight-card::before,
   [data-theme="dark"] .hero-spotlight .spotlight-card::before,
   html.dark .hero-spotlight .spotlight-card::before {
-    background: radial-gradient(ellipse 95% 75% at 50% 15%, rgba(248, 68, 100, 0.40) 0%, rgba(229, 53, 84, 0.18) 45%, transparent 75%) !important;
+    background: radial-gradient(ellipse 95% 75% at 50% 15%, rgba(236, 160, 36, 0.40) 0%, rgba(216, 141, 18, 0.18) 45%, transparent 75%) !important;
     filter: blur(18px) !important;
     opacity: 0.65 !important;
     transform: scale(0.98) !important;
@@ -470,7 +470,7 @@
     opacity: 1 !important;
     filter: blur(28px) !important;
     transform: scale(1.05) !important;
-    background: radial-gradient(ellipse 95% 75% at 50% 20%, rgba(248, 68, 100, 0.75) 0%, rgba(229, 53, 84, 0.35) 50%, transparent 80%) !important;
+    background: radial-gradient(ellipse 95% 75% at 50% 20%, rgba(236, 160, 36, 0.75) 0%, rgba(216, 141, 18, 0.35) 50%, transparent 80%) !important;
   }
 
   [data-theme="dark"] .event-card:hover,
@@ -486,10 +486,10 @@
   html.dark .spotlight-card:hover,
   html.dark .spotlight-card.card-active {
     transform: translateY(-8px) scale(1.015) !important;
-    border-color: #F84464 !important;
+    border-color: #ECA024 !important;
     box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.95),
-      0 0 38px 4px rgba(248, 68, 100, 0.45),
-      0 0 0 1.5px rgba(248, 68, 100, 0.6) !important;
+      0 0 38px 4px rgba(236, 160, 36, 0.45),
+      0 0 0 1.5px rgba(236, 160, 36, 0.6) !important;
   }
 
   /* White / Light Theme Card Surface & Realistic Crimson Glow */
@@ -501,7 +501,7 @@
   [data-theme="light"] .hero-spotlight .spotlight-card {
     background: #FFFFFF !important;
     border: 1.5px solid #E5E5EF !important;
-    box-shadow: 0 10px 28px -6px rgba(26, 26, 36, 0.08), 0 0 20px 2px rgba(248, 68, 100, 0.14) !important;
+    box-shadow: 0 10px 28px -6px rgba(26, 26, 36, 0.08), 0 0 20px 2px rgba(236, 160, 36, 0.14) !important;
   }
 
   :root:not([data-theme="dark"]) .event-card::before,
@@ -510,7 +510,7 @@
   [data-theme="light"] .spotlight-card::before,
   :root:not([data-theme="dark"]) .hero-spotlight .spotlight-card::before,
   [data-theme="light"] .hero-spotlight .spotlight-card::before {
-    background: radial-gradient(ellipse 96% 80% at 50% 15%, rgba(248, 68, 100, 0.30) 0%, rgba(229, 53, 84, 0.15) 48%, transparent 76%) !important;
+    background: radial-gradient(ellipse 96% 80% at 50% 15%, rgba(236, 160, 36, 0.30) 0%, rgba(216, 141, 18, 0.15) 48%, transparent 76%) !important;
     filter: blur(18px) !important;
     opacity: 0.70 !important;
     transform: scale(0.98) !important;
@@ -527,7 +527,7 @@
     opacity: 1 !important;
     filter: blur(28px) !important;
     transform: scale(1.05) !important;
-    background: radial-gradient(ellipse 96% 80% at 50% 20%, rgba(248, 68, 100, 0.65) 0%, rgba(229, 53, 84, 0.28) 50%, transparent 80%) !important;
+    background: radial-gradient(ellipse 96% 80% at 50% 20%, rgba(236, 160, 36, 0.65) 0%, rgba(216, 141, 18, 0.28) 50%, transparent 80%) !important;
   }
 
   :root:not([data-theme="dark"]) .event-card:hover,
@@ -543,10 +543,10 @@
   [data-theme="light"] .spotlight-card:hover,
   [data-theme="light"] .spotlight-card.card-active {
     transform: translateY(-8px) scale(1.015) !important;
-    border-color: #F84464 !important;
+    border-color: #ECA024 !important;
     box-shadow: 0 20px 45px -8px rgba(26, 26, 36, 0.15),
-      0 0 36px 6px rgba(248, 68, 100, 0.35),
-      0 0 0 1.5px rgba(248, 68, 100, 0.5) !important;
+      0 0 36px 6px rgba(236, 160, 36, 0.35),
+      0 0 0 1.5px rgba(236, 160, 36, 0.5) !important;
   }
 
   /* Card Image Wrapper */
@@ -686,7 +686,7 @@
 
   .badge-date-card i,
   .booked-count-badge i {
-    color: #F84464 !important;
+    color: #ECA024 !important;
   }
 
   .card-like-btn {
@@ -702,7 +702,7 @@
   [data-theme="dark"] .card-like-btn,
   html.dark .card-like-btn {
     background: rgba(34, 36, 51, 0.85) !important;
-    border: 1px solid rgba(248, 68, 100, 0.35) !important;
+    border: 1px solid rgba(236, 160, 36, 0.35) !important;
     color: #9698A9 !important;
   }
 
@@ -710,16 +710,16 @@
   [data-theme="dark"] .card-like-btn.liked,
   html.dark .card-like-btn:hover,
   html.dark .card-like-btn.liked {
-    background: #222433 !important;
-    border-color: #F84464 !important;
-    color: #F84464 !important;
+    background: #1C2336 !important;
+    border-color: #ECA024 !important;
+    color: #ECA024 !important;
     transform: scale(1.08) !important;
   }
 
   :root:not([data-theme="dark"]) .card-like-btn,
   [data-theme="light"] .card-like-btn {
     background: rgba(255, 255, 255, 0.9) !important;
-    border: 1px solid rgba(248, 68, 100, 0.3) !important;
+    border: 1px solid rgba(236, 160, 36, 0.3) !important;
     color: #666677 !important;
     box-shadow: 0 2px 6px rgba(26, 26, 36, 0.08) !important;
   }
@@ -729,8 +729,8 @@
   [data-theme="light"] .card-like-btn:hover,
   [data-theme="light"] .card-like-btn.liked {
     background: #FFFFFF !important;
-    border-color: #F84464 !important;
-    color: #F84464 !important;
+    border-color: #ECA024 !important;
+    color: #ECA024 !important;
     transform: scale(1.08) !important;
   }
 
@@ -750,7 +750,7 @@
   [data-theme="dark"] .event-card.card-active .event-title,
   html.dark .event-card:hover .event-title,
   html.dark .event-card.card-active .event-title {
-    color: #F84464 !important;
+    color: #ECA024 !important;
   }
 
   [data-theme="dark"] .event-description-text,
@@ -807,7 +807,7 @@
   :root:not([data-theme="dark"]) .event-card.card-active .event-title,
   [data-theme="light"] .event-card:hover .event-title,
   [data-theme="light"] .event-card.card-active .event-title {
-    color: #F84464 !important;
+    color: #ECA024 !important;
   }
 
   :root:not([data-theme="dark"]) .event-description-text,
@@ -858,17 +858,17 @@
 
   .event-meta-date-row i,
   .event-venue-item i {
-    color: #F84464 !important;
+    color: #ECA024 !important;
   }
 
   .meta-sep-dot {
     color: #8C96A5 !important;
   }
 
-  /* Book Tickets CTA Button (BookMyShow Signature Crimson Red #F84464) */
+  /* Book Tickets CTA Button (BookMyShow Signature Crimson Red #ECA024) */
   .btn-book-card {
-    background: #F84464 !important;
-    border: 1px solid #F84464 !important;
+    background: #ECA024 !important;
+    border: 1px solid #ECA024 !important;
     color: #FFFFFF !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
@@ -879,7 +879,7 @@
     gap: 6px !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
-    box-shadow: 0 4px 14px rgba(248, 68, 100, 0.35) !important;
+    box-shadow: 0 4px 14px rgba(236, 160, 36, 0.35) !important;
   }
 
   .btn-book-card:hover,
@@ -887,11 +887,11 @@
   .event-card.card-active .btn-book-card,
   .spotlight-card:hover .btn-book-card,
   .spotlight-card.card-active .btn-book-card {
-    background: #E53554 !important;
-    border-color: #E53554 !important;
+    background: #D88D12 !important;
+    border-color: #D88D12 !important;
     color: #FFFFFF !important;
     font-weight: 700 !important;
-    box-shadow: 0 6px 20px rgba(248, 68, 100, 0.5) !important;
+    box-shadow: 0 6px 20px rgba(236, 160, 36, 0.5) !important;
     transform: translateY(-2px) !important;
   }
 
@@ -909,7 +909,7 @@
 
   [data-theme="dark"] .discovery-filter-bar,
   html.dark .discovery-filter-bar {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border: 1.5px solid #333547 !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
   }
@@ -928,12 +928,12 @@
 
   [data-theme="dark"] .filter-select:focus {
     outline: none !important;
-    border-color: #F84464 !important;
-    box-shadow: 0 0 10px rgba(248, 68, 100, 0.3) !important;
+    border-color: #ECA024 !important;
+    box-shadow: 0 0 10px rgba(236, 160, 36, 0.3) !important;
   }
 
   [data-theme="dark"] .filter-select option {
-    background: #222433 !important;
+    background: #1C2336 !important;
     color: #FFFFFF !important;
   }
 
@@ -955,17 +955,17 @@
 
   [data-theme="dark"] .date-chip-btn:hover,
   [data-theme="dark"] .date-chip-btn.active {
-    background: #F84464 !important;
-    border-color: #F84464 !important;
+    background: #ECA024 !important;
+    border-color: #ECA024 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 14px rgba(248, 68, 100, 0.35) !important;
+    box-shadow: 0 0 14px rgba(236, 160, 36, 0.35) !important;
   }
 
   :root:not([data-theme="dark"]) .discovery-filter-bar,
   [data-theme="light"] .discovery-filter-bar {
     background: #FFFFFF !important;
     border: 1.5px solid #E5E5EF !important;
-    box-shadow: 0 6px 22px rgba(26, 26, 36, 0.05), 0 0 16px rgba(248, 68, 100, 0.12) !important;
+    box-shadow: 0 6px 22px rgba(26, 26, 36, 0.05), 0 0 16px rgba(236, 160, 36, 0.12) !important;
   }
 
   :root:not([data-theme="dark"]) .filter-select,
@@ -984,8 +984,8 @@
   :root:not([data-theme="dark"]) .filter-select:focus,
   [data-theme="light"] .filter-select:focus {
     outline: none !important;
-    border-color: #F84464 !important;
-    box-shadow: 0 0 10px rgba(248, 68, 100, 0.3) !important;
+    border-color: #ECA024 !important;
+    box-shadow: 0 0 10px rgba(236, 160, 36, 0.3) !important;
   }
 
   :root:not([data-theme="dark"]) .filter-select option,
@@ -1015,14 +1015,14 @@
   :root:not([data-theme="dark"]) .date-chip-btn.active,
   [data-theme="light"] .date-chip-btn:hover,
   [data-theme="light"] .date-chip-btn.active {
-    background: #F84464 !important;
-    border-color: #F84464 !important;
+    background: #ECA024 !important;
+    border-color: #ECA024 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 14px rgba(248, 68, 100, 0.35) !important;
+    box-shadow: 0 0 14px rgba(236, 160, 36, 0.35) !important;
   }
 
   .reset-filters-btn {
-    color: #F84464 !important;
+    color: #ECA024 !important;
     font-weight: 600 !important;
   }
 
@@ -1174,7 +1174,7 @@
   /* Secondary Button - Both Themes */
   [data-theme="dark"] .btn-secondary-custom,
   html.dark .btn-secondary-custom {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border: 1px solid #333547 !important;
     color: #FFFFFF !important;
     border-radius: 10px !important;
@@ -1183,10 +1183,10 @@
 
   [data-theme="dark"] .btn-secondary-custom:hover,
   html.dark .btn-secondary-custom:hover {
-    background: #F84464 !important;
-    border-color: #F84464 !important;
+    background: #ECA024 !important;
+    border-color: #ECA024 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 14px rgba(248, 68, 100, 0.35) !important;
+    box-shadow: 0 0 14px rgba(236, 160, 36, 0.35) !important;
   }
 
   :root:not([data-theme="dark"]) .btn-secondary-custom,
@@ -1200,10 +1200,10 @@
 
   :root:not([data-theme="dark"]) .btn-secondary-custom:hover,
   [data-theme="light"] .btn-secondary-custom:hover {
-    background: #F84464 !important;
-    border-color: #F84464 !important;
+    background: #ECA024 !important;
+    border-color: #ECA024 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 4px 14px rgba(248, 68, 100, 0.3) !important;
+    box-shadow: 0 4px 14px rgba(236, 160, 36, 0.3) !important;
   }
 
   /* Hero Select City Location Pin Icon - Black for high contrast */
@@ -1231,14 +1231,14 @@
   [data-theme="dark"] .category-card,
   html.dark .category-card {
     border: 1.5px solid #333547 !important;
-    background: #222433 !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(248, 68, 100, 0.12) !important;
+    background: #1C2336 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 16px rgba(236, 160, 36, 0.12) !important;
   }
 
   [data-theme="dark"] .category-card:hover,
   html.dark .category-card:hover {
-    border-color: #F84464 !important;
-    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.85), 0 0 24px rgba(248, 68, 100, 0.35) !important;
+    border-color: #ECA024 !important;
+    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.85), 0 0 24px rgba(236, 160, 36, 0.35) !important;
     transform: translateY(-4px) !important;
   }
 
@@ -1256,13 +1256,13 @@
   [data-theme="light"] .category-card {
     border: 1.5px solid #E5E5EF !important;
     background: #FFFFFF !important;
-    box-shadow: 0 6px 20px rgba(26, 26, 36, 0.05), 0 0 16px rgba(248, 68, 100, 0.10) !important;
+    box-shadow: 0 6px 20px rgba(26, 26, 36, 0.05), 0 0 16px rgba(236, 160, 36, 0.10) !important;
   }
 
   :root:not([data-theme="dark"]) .category-card:hover,
   [data-theme="light"] .category-card:hover {
-    border-color: #F84464 !important;
-    box-shadow: 0 12px 28px -4px rgba(26, 26, 36, 0.1), 0 0 24px rgba(248, 68, 100, 0.25) !important;
+    border-color: #ECA024 !important;
+    box-shadow: 0 12px 28px -4px rgba(26, 26, 36, 0.1), 0 0 24px rgba(236, 160, 36, 0.25) !important;
     transform: translateY(-4px) !important;
   }
 
@@ -1278,7 +1278,7 @@
 
   .spotlight-live-tag {
     background: rgba(31, 37, 51, 0.9) !important;
-    border: 1px solid rgba(248, 68, 100, 0.4) !important;
+    border: 1px solid rgba(236, 160, 36, 0.4) !important;
     color: #FFFFFF !important;
     border-radius: 9999px !important;
   }
@@ -1287,10 +1287,10 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #F84464;
+    background-color: #ECA024;
     display: inline-block;
     margin-right: 6px;
-    box-shadow: 0 0 0 0 rgba(248, 68, 100, 0.8);
+    box-shadow: 0 0 0 0 rgba(236, 160, 36, 0.8);
   }
 
   @keyframes livePulseGold {
@@ -1568,9 +1568,9 @@
 
   [data-theme="dark"] .luxury-metrics-ribbon,
   html.dark .luxury-metrics-ribbon {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border: 1.5px solid #333547 !important;
-    box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), 0 0 24px rgba(248, 68, 100, 0.12) !important;
+    box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7), 0 0 24px rgba(236, 160, 36, 0.12) !important;
   }
 
   [data-theme="dark"] .luxury-metric-col:not(:first-child)::before,
@@ -1580,9 +1580,9 @@
 
   [data-theme="dark"] .luxury-metric-val,
   html.dark .luxury-metric-val {
-    color: #F84464 !important;
-    -webkit-text-fill-color: #F84464 !important;
-    text-shadow: 0 0 16px rgba(248, 68, 100, 0.45), 0 2px 4px rgba(0, 0, 0, 0.7);
+    color: #ECA024 !important;
+    -webkit-text-fill-color: #ECA024 !important;
+    text-shadow: 0 0 16px rgba(236, 160, 36, 0.45), 0 2px 4px rgba(0, 0, 0, 0.7);
     background: none !important;
   }
 
@@ -1600,7 +1600,7 @@
   [data-theme="light"] .luxury-metrics-ribbon {
     background: #FFFFFF !important;
     border: 1.5px solid #E5E5EF !important;
-    box-shadow: 0 10px 32px rgba(26, 26, 36, 0.06), 0 0 20px rgba(248, 68, 100, 0.10) !important;
+    box-shadow: 0 10px 32px rgba(26, 26, 36, 0.06), 0 0 20px rgba(236, 160, 36, 0.10) !important;
   }
 
   :root:not([data-theme="dark"]) .luxury-metric-col:not(:first-child)::before,
@@ -1610,9 +1610,9 @@
 
   :root:not([data-theme="dark"]) .luxury-metric-val,
   [data-theme="light"] .luxury-metric-val {
-    color: #F84464 !important;
-    -webkit-text-fill-color: #F84464 !important;
-    text-shadow: 0 0 10px rgba(248, 68, 100, 0.25);
+    color: #ECA024 !important;
+    -webkit-text-fill-color: #ECA024 !important;
+    text-shadow: 0 0 10px rgba(236, 160, 36, 0.25);
     background: none !important;
   }
 
@@ -1655,7 +1655,7 @@
     font-size: 2.35rem !important;
     font-weight: 700 !important;
     line-height: 1.15 !important;
-    color: #F84464 !important;
+    color: #ECA024 !important;
     margin-bottom: 6px !important;
     letter-spacing: -0.01em;
     background: none !important;
@@ -1735,14 +1735,14 @@
     align-items: center;
     gap: 8px;
     padding: 6px 16px;
-    background: rgba(248, 68, 100, 0.08);
-    border: 1px solid rgba(248, 68, 100, 0.25);
+    background: rgba(236, 160, 36, 0.08);
+    border: 1px solid rgba(236, 160, 36, 0.25);
     border-radius: 50px;
     font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
-    color: #F84464;
+    color: #ECA024;
     margin-bottom: 12px;
   }
 
@@ -1786,7 +1786,7 @@
   .score-number {
     font-size: 2.5rem;
     font-weight: 900;
-    color: #F84464;
+    color: #ECA024;
     line-height: 1;
     letter-spacing: -1px;
   }
@@ -1805,23 +1805,23 @@
   }
 
   .review-card:hover {
-    border-color: #F84464 !important;
+    border-color: #ECA024 !important;
     transform: translateY(-4px);
-    box-shadow: 0 14px 32px rgba(248, 68, 100, 0.12);
+    box-shadow: 0 14px 32px rgba(236, 160, 36, 0.12);
   }
 
   [data-theme="dark"] .review-card {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border-color: #333547 !important;
   }
 
   [data-theme="dark"] .review-card:hover {
-    border-color: #F84464 !important;
-    box-shadow: 0 14px 32px rgba(248, 68, 100, 0.22) !important;
+    border-color: #ECA024 !important;
+    box-shadow: 0 14px 32px rgba(236, 160, 36, 0.22) !important;
   }
 
   [data-theme="dark"] .reviews-metric-banner {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border-color: #333547 !important;
   }
 
@@ -1855,8 +1855,8 @@
     border-radius: 6px;
     font-size: 0.74rem;
     font-weight: 600;
-    background: rgba(248, 68, 100, 0.08);
-    color: #F84464;
+    background: rgba(236, 160, 36, 0.08);
+    color: #ECA024;
     margin-bottom: 12px;
   }
 
@@ -1930,9 +1930,9 @@
 
   .review-helpful-btn:hover,
   .review-helpful-btn.liked {
-    background: rgba(248, 68, 100, 0.08);
-    border-color: #F84464;
-    color: #F84464;
+    background: rgba(236, 160, 36, 0.08);
+    border-color: #ECA024;
+    color: #ECA024;
   }
 
   .review-helpful-btn.liked i {
@@ -1951,7 +1951,7 @@
   }
 
   [data-theme="dark"] .reviews-trust-strip {
-    background: #222433 !important;
+    background: #1C2336 !important;
     border-color: #333547 !important;
   }
 
@@ -1965,8 +1965,8 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: rgba(248, 68, 100, 0.1);
-    color: #F84464;
+    background: rgba(236, 160, 36, 0.1);
+    color: #ECA024;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2017,6 +2017,612 @@
       padding: 20px;
     }
   }
+
+  /* ========================================================================
+     COUNTER THEME VISUAL SYSTEM OVERRIDES (Matches 10 Provided Theme Photos)
+     ======================================================================== */
+  /* Photo 1: 50/50 Split Hero (Warm Cream Left + Stage Spotlight Right) */
+  .hero-spotlight {
+    background: var(--bg-surface, #FFFFFF) !important;
+    border: 1px solid var(--border-subtle, #EAECEF) !important;
+    border-radius: 22px !important;
+    padding: 0 !important;
+    min-height: 460px !important;
+    margin: 18px 0 28px !important;
+    box-shadow: 0 14px 36px -8px rgba(21, 27, 43, 0.1) !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1.08fr !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+
+  .hero-left-cream {
+    position: relative;
+    background: #FAF2E6;
+    padding: 58px 46px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  [data-theme="dark"] .hero-left-cream,
+  html.dark .hero-left-cream {
+    background: #182034;
+  }
+
+  .hero-bunting-svg {
+    position: absolute;
+    top: -4px;
+    left: -10px;
+    width: 310px;
+    height: auto;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero-confetti-burst {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-spotlight .hero-eyebrow {
+    background: rgba(236, 160, 36, 0.16) !important;
+    border: 1px solid rgba(236, 160, 36, 0.42) !important;
+    color: #9A5F04 !important;
+    align-self: flex-start;
+  }
+
+  [data-theme="dark"] .hero-spotlight .hero-eyebrow,
+  html.dark .hero-spotlight .hero-eyebrow {
+    color: #F5B23E !important;
+  }
+
+  .hero-spotlight .hero-headline,
+  :root:not([data-theme="dark"]) .hero-spotlight .hero-headline,
+  [data-theme="light"] .hero-spotlight .hero-headline {
+    color: #151B2B !important;
+    text-shadow: none !important;
+    font-size: clamp(2rem, 3.6vw, 3.1rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.14 !important;
+  }
+
+  [data-theme="dark"] .hero-spotlight .hero-headline,
+  html.dark .hero-spotlight .hero-headline {
+    color: #FFFFFF !important;
+    text-shadow: none !important;
+  }
+
+  .hero-city-italic {
+    color: #ECA024 !important;
+    font-style: normal !important;
+  }
+
+  .hero-spotlight .hero-lead-text,
+  :root:not([data-theme="dark"]) .hero-spotlight .hero-lead-text,
+  [data-theme="light"] .hero-spotlight .hero-lead-text {
+    color: #4B5565 !important;
+    text-shadow: none !important;
+    max-width: 470px !important;
+  }
+
+  [data-theme="dark"] .hero-spotlight .hero-lead-text,
+  html.dark .hero-spotlight .hero-lead-text {
+    color: #CBD5E1 !important;
+    text-shadow: none !important;
+  }
+
+  .hero-right-stage {
+    position: relative;
+    min-height: 460px;
+    padding: 34px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #151B2B;
+  }
+
+  .hero-spotlight-carousel {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 470px;
+  }
+
+  .hero-tape-strip {
+    position: absolute;
+    top: -14px;
+    left: 16px;
+    width: 96px;
+    height: 30px;
+    background: rgba(236, 208, 128, 0.88);
+    transform: rotate(-32deg);
+    z-index: 12;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+  }
+
+  .spotlight-slide {
+    display: none;
+  }
+
+  .spotlight-slide.active {
+    display: block;
+    animation: spotFadeIn 0.35s ease;
+  }
+
+  @keyframes spotFadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .hero-spotlight .spotlight-card {
+    background: #151B2B !important;
+    border: 5px solid #FFFFFF !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45) !important;
+    position: relative !important;
+  }
+
+  .hero-spotlight .spotlight-card::before {
+    display: none !important;
+  }
+
+  .hero-spotlight .spotlight-card .card-image-wrapper {
+    height: 295px !important;
+    border-radius: 0 !important;
+    position: relative;
+  }
+
+  .spotlight-caption-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 28px 18px 16px;
+    background: linear-gradient(180deg, transparent 0%, rgba(15, 20, 34, 0.88) 48%, rgba(15, 20, 34, 0.96) 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    color: #FFFFFF;
+  }
+
+  .spotlight-caption-title {
+    color: #FFFFFF;
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.25;
+  }
+
+  .spotlight-caption-meta {
+    font-size: 0.76rem;
+    color: #CBD5E1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hero-spotlight .spotlight-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: #FFFFFF !important;
+    color: #151B2B !important;
+    border: none !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 15;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .hero-spotlight .spotlight-nav-btn:hover {
+    background: #ECA024 !important;
+    color: #151B2B !important;
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .hero-spotlight .spotlight-nav-btn.prev {
+    left: -16px;
+  }
+
+  .hero-spotlight .spotlight-nav-btn.next {
+    right: -16px;
+  }
+
+  .spotlight-dots-bar {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .spotlight-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.4);
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .spotlight-dot.active {
+    width: 22px;
+    background: #ECA024;
+  }
+
+  @media (max-width: 991px) {
+    .hero-spotlight {
+      grid-template-columns: 1fr !important;
+    }
+
+    .hero-left-cream {
+      padding: 40px 26px;
+    }
+
+    .hero-right-stage {
+      min-height: 340px;
+      padding: 26px 24px;
+    }
+
+    .hero-spotlight .spotlight-nav-btn.prev { left: 6px; }
+    .hero-spotlight .spotlight-nav-btn.next { right: 6px; }
+  }
+
+  /* Photo 4: Dark Navy Full-Bleed Featured Events Band + Brushstroke Dividers */
+  .counter-dark-events-band {
+    position: relative;
+    background: #151B2B;
+    background-image:
+      radial-gradient(circle at 12% 20%, rgba(236, 160, 36, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 88% 75%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
+    color: #FFFFFF;
+    padding: 68px 0 74px;
+    margin: 48px 0;
+  }
+
+  .counter-brush-top,
+  .counter-brush-bottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 24px;
+    overflow: hidden;
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  .counter-brush-top {
+    top: -22px;
+  }
+
+  .counter-brush-bottom {
+    bottom: -22px;
+  }
+
+  .counter-brush-top svg,
+  .counter-brush-bottom svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .counter-dark-events-band h2,
+  .counter-dark-events-band .events-header-strip h2 {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+  }
+
+  .counter-dark-events-band .events-header-accent {
+    color: #ECA024;
+  }
+
+  .counter-dark-events-band .filter-results-counter {
+    color: #CBD5E1 !important;
+  }
+
+  .counter-dark-events-band .discovery-filter-bar {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+
+  .counter-dark-events-band .filter-select,
+  .counter-dark-events-band .date-chip-btn,
+  .counter-dark-events-band .reset-filters-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #FFFFFF !important;
+  }
+
+  .counter-dark-events-band .filter-select option {
+    background: #151B2B;
+    color: #FFFFFF;
+  }
+
+  .counter-dark-events-band .date-chip-btn.active,
+  .counter-dark-events-band .date-chip-btn:hover {
+    background: #ECA024 !important;
+    border-color: #ECA024 !important;
+    color: #151B2B !important;
+  }
+
+  /* Adaptive Cards Inside Featured Events Band (White on Light Theme, Dark Navy on Dark Theme) */
+  :root:not([data-theme="dark"]) .counter-dark-events-band .event-card,
+  [data-theme="light"] .counter-dark-events-band .event-card {
+    background: #FFFFFF !important;
+    border: 1.5px solid #EAECEF !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+  }
+
+  [data-theme="dark"] .counter-dark-events-band .event-card,
+  html.dark .counter-dark-events-band .event-card {
+    background: #1C2336 !important;
+    border: 1.5px solid #2D3650 !important;
+    border-radius: 16px !important;
+    padding: 12px !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .counter-dark-events-band .event-card::before {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    inset: -14px;
+    border-radius: 26px;
+    background: radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.55) 0%, rgba(236, 160, 36, 0.32) 55%, transparent 78%) !important;
+    filter: blur(22px) !important;
+    opacity: 0 !important;
+    z-index: -1 !important;
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .counter-dark-events-band .event-card:hover::before,
+  .counter-dark-events-band .event-card.card-active::before,
+  .counter-dark-events-band .event-card.selected::before,
+  .counter-dark-events-band .event-card.is-selected::before {
+    opacity: 1 !important;
+    transform: scale(1.04);
+  }
+
+  :root:not([data-theme="dark"]) .counter-dark-events-band .event-card:hover,
+  :root:not([data-theme="dark"]) .counter-dark-events-band .event-card.card-active,
+  :root:not([data-theme="dark"]) .counter-dark-events-band .event-card.selected,
+  :root:not([data-theme="dark"]) .counter-dark-events-band .event-card.is-selected,
+  [data-theme="light"] .counter-dark-events-band .event-card:hover,
+  [data-theme="light"] .counter-dark-events-band .event-card.card-active,
+  [data-theme="light"] .counter-dark-events-band .event-card.selected,
+  [data-theme="light"] .counter-dark-events-band .event-card.is-selected {
+    border-color: #FACC15 !important;
+    background: linear-gradient(180deg, #FFFFFF 65%, #FEF9C3 100%) !important;
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.35), 0 0 0 2px #FACC15, 0 0 40px rgba(250, 204, 21, 0.55) !important;
+    transform: translateY(-6px) !important;
+  }
+
+  [data-theme="dark"] .counter-dark-events-band .event-card:hover,
+  [data-theme="dark"] .counter-dark-events-band .event-card.card-active,
+  [data-theme="dark"] .counter-dark-events-band .event-card.selected,
+  [data-theme="dark"] .counter-dark-events-band .event-card.is-selected,
+  html.dark .counter-dark-events-band .event-card:hover,
+  html.dark .counter-dark-events-band .event-card.card-active,
+  html.dark .counter-dark-events-band .event-card.selected,
+  html.dark .counter-dark-events-band .event-card.is-selected {
+    border-color: #FACC15 !important;
+    background: linear-gradient(180deg, #1C2336 55%, rgba(250, 204, 21, 0.16) 100%) !important;
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.72), 0 0 0 2px #FACC15, 0 0 42px rgba(250, 204, 21, 0.55) !important;
+    transform: translateY(-6px) !important;
+  }
+
+  .counter-dark-events-band .event-card .card-image-wrapper {
+    border-radius: 12px !important;
+  }
+
+  .counter-dark-events-band .event-card .event-title {
+    color: #151B2B !important;
+    font-weight: 700 !important;
+  }
+
+  [data-theme="dark"] .counter-dark-events-band .event-card .event-title,
+  html.dark .counter-dark-events-band .event-card .event-title {
+    color: #FFFFFF !important;
+  }
+
+  .counter-dark-events-band .event-card:hover .event-title,
+  .counter-dark-events-band .event-card.card-active .event-title {
+    color: #B47209 !important;
+  }
+
+  [data-theme="dark"] .counter-dark-events-band .event-card:hover .event-title,
+  [data-theme="dark"] .counter-dark-events-band .event-card.card-active .event-title,
+  html.dark .counter-dark-events-band .event-card:hover .event-title,
+  html.dark .counter-dark-events-band .event-card.card-active .event-title {
+    color: #FACC15 !important;
+  }
+
+  .counter-dark-events-band .event-meta-date-row,
+  .counter-dark-events-band .event-meta-location-row,
+  .counter-dark-events-band .event-venue-name {
+    color: #5C6476 !important;
+  }
+
+  [data-theme="dark"] .counter-dark-events-band .event-meta-date-row,
+  [data-theme="dark"] .counter-dark-events-band .event-meta-location-row,
+  [data-theme="dark"] .counter-dark-events-band .event-venue-name,
+  html.dark .counter-dark-events-band .event-meta-date-row,
+  html.dark .counter-dark-events-band .event-meta-location-row,
+  html.dark .counter-dark-events-band .event-venue-name {
+    color: #CBD5E1 !important;
+  }
+
+  .counter-dark-events-band .event-meta-date-row i,
+  .counter-dark-events-band .event-meta-location-row i {
+    color: #ECA024 !important;
+  }
+
+  .counter-dark-events-band .badge-date-card {
+    background: #FFFFFF !important;
+    color: #151B2B !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(21, 27, 43, 0.16) !important;
+  }
+
+  [data-theme="dark"] .counter-dark-events-band .badge-date-card,
+  html.dark .counter-dark-events-band .badge-date-card {
+    background: rgba(21, 27, 43, 0.92) !important;
+    color: #FFFFFF !important;
+    border: 1px solid #36405C !important;
+  }
+
+  .counter-dark-events-band .badge-date-card i {
+    color: #ECA024 !important;
+  }
+
+  .counter-dark-events-band .badge-category-card {
+    background: rgba(21, 27, 43, 0.85) !important;
+    color: #ECA024 !important;
+    border: 1px solid rgba(236, 160, 36, 0.4) !important;
+  }
+
+  .counter-card-cta-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid #EEF1F6;
+  }
+
+  [data-theme="dark"] .counter-card-cta-strip,
+  html.dark .counter-card-cta-strip {
+    border-top-color: #2D3650;
+  }
+
+  .counter-card-price {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #151B2B;
+  }
+
+  [data-theme="dark"] .counter-card-price,
+  html.dark .counter-card-price {
+    color: #FFFFFF;
+  }
+
+  .counter-card-buy-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #151B2B;
+  }
+
+  [data-theme="dark"] .counter-card-buy-link,
+  html.dark .counter-card-buy-link {
+    color: #E2E8F0;
+  }
+
+  .counter-card-arrow-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #F4F5F8;
+    color: #151B2B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  [data-theme="dark"] .counter-card-arrow-circle,
+  html.dark .counter-card-arrow-circle {
+    background: #27314D;
+    color: #FFFFFF;
+  }
+
+  .event-card:hover .counter-card-arrow-circle,
+  .event-card.card-active .counter-card-arrow-circle {
+    background: #ECA024;
+    color: #151B2B;
+    transform: translateX(2px);
+  }
+
+  /* Photo 5 Pastel Accent Harmony on Customer Review Cards */
+  .customer-reviews-section .row > div:nth-child(1) .review-card {
+    border-top: 4px solid #ECA024 !important;
+    background: linear-gradient(180deg, rgba(250, 242, 230, 0.45) 0%, var(--bg-card, #FFFFFF) 42%) !important;
+  }
+
+  .customer-reviews-section .row > div:nth-child(2) .review-card {
+    border-top: 4px solid #A8B8FF !important;
+    background: linear-gradient(180deg, rgba(226, 232, 255, 0.35) 0%, var(--bg-card, #FFFFFF) 42%) !important;
+  }
+
+  .customer-reviews-section .row > div:nth-child(3) .review-card {
+    border-top: 4px solid #8BE08B !important;
+    background: linear-gradient(180deg, rgba(222, 247, 222, 0.35) 0%, var(--bg-card, #FFFFFF) 42%) !important;
+  }
+
+  [data-theme="dark"] .customer-reviews-section .row > div:nth-child(1) .review-card,
+  html.dark .customer-reviews-section .row > div:nth-child(1) .review-card {
+    background: linear-gradient(180deg, rgba(236, 160, 36, 0.14) 0%, var(--bg-card, #1C2336) 42%) !important;
+  }
+
+  [data-theme="dark"] .customer-reviews-section .row > div:nth-child(2) .review-card,
+  html.dark .customer-reviews-section .row > div:nth-child(2) .review-card {
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.14) 0%, var(--bg-card, #1C2336) 42%) !important;
+  }
+
+  [data-theme="dark"] .customer-reviews-section .row > div:nth-child(3) .review-card,
+  html.dark .customer-reviews-section .row > div:nth-child(3) .review-card {
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.14) 0%, var(--bg-card, #1C2336) 42%) !important;
+  }
+
+  /* Photo 2 & 3 Style on 4 Trust Strip Cards */
+  .reviews-trust-strip {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    gap: 16px !important;
+  }
+
+  .reviews-trust-strip .trust-item {
+    background: var(--bg-subtle, #F8F9FB) !important;
+    border: 1px solid var(--border-subtle, #EAECEF) !important;
+    border-bottom: 3.5px solid transparent !important;
+    border-radius: 14px !important;
+    padding: 20px 18px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    transition: all 0.25s ease !important;
+  }
+
+  .reviews-trust-strip .trust-item:nth-child(2),
+  .reviews-trust-strip .trust-item:hover {
+    background: var(--bg-cream, #FAF2E6) !important;
+    border-color: var(--border-subtle, #EAECEF) !important;
+    border-bottom: 3.5px solid #ECA024 !important;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px -6px rgba(21, 27, 43, 0.08);
+  }
 </style>
 {% endblock %}
 
@@ -2058,53 +2664,127 @@
   </div>
   {% endif %}
 
-  <!-- Hero Section with Spotlight Carousel -->
+  <!-- Hero Section (Counter 50/50 Split Hero with Cream Left & Stage Spotlight Right) -->
   <section class="hero-spotlight" aria-label="Featured Events">
-    <!-- Full HD Live Concert Stage Backdrop with Dynamic Neon Spotlights & Atmospheric Laser Animations -->
-    <div class="hero-stage-backdrop" aria-hidden="true">
-      <img src="{% static 'images/hero_live_stage_hd.jpg' %}"
-        alt="Full HD Live Concert Arena Stage with Neon Spotlights and Laser Lighting" class="hero-stage-img" id="heroStageImg" loading="eager"
-        decoding="async">
-      <div class="concert-laser-beams" aria-hidden="true"></div>
-      <div class="concert-ambient-glow" aria-hidden="true"></div>
-      <div class="concert-particles-layer" aria-hidden="true">
-        <span class="concert-sparkle p1"></span>
-        <span class="concert-sparkle p2"></span>
-        <span class="concert-sparkle p3"></span>
-        <span class="concert-sparkle p4"></span>
-        <span class="concert-sparkle p5"></span>
-        <span class="concert-sparkle p6"></span>
-        <span class="concert-sparkle p7"></span>
-        <span class="concert-sparkle p8"></span>
-        <span class="concert-sparkle p9"></span>
-        <span class="concert-sparkle p10"></span>
+    <!-- Left Column: Warm Cream Banner with Party Bunting -->
+    <div class="hero-left-cream">
+      <svg class="hero-bunting-svg" viewBox="0 0 320 90" fill="none" aria-hidden="true">
+        <path d="M-10,12 Q150,70 305,2" stroke="#151B2B" stroke-opacity="0.22" stroke-width="1.5" fill="none" />
+        <polygon points="8,18 28,25 14,44" fill="#22C55E" />
+        <polygon points="36,27 56,33 43,52" fill="#ECA024" />
+        <polygon points="65,35 85,39 74,59" fill="#EF4444" />
+        <polygon points="94,40 114,42 104,63" fill="#0EA5E9" />
+        <polygon points="124,42 144,41 135,62" fill="#22C55E" />
+        <polygon points="154,40 174,38 166,58" fill="#EF4444" />
+        <polygon points="184,36 203,31 196,51" fill="#ECA024" />
+        <polygon points="213,29 232,22 226,43" fill="#0EA5E9" />
+        <polygon points="242,19 260,11 255,32" fill="#22C55E" />
+      </svg>
+
+      <div class="hero-content-wrapper hero-confetti-burst">
+        <div class="hero-eyebrow">
+          <span class="me-1">🎟️</span> LIVE ENTERTAINMENT &amp; TICKETING
+        </div>
+
+        <h1 class="hero-headline">
+          Book tickets for live events in <span class="hero-city-italic">your city</span>
+        </h1>
+
+        <p class="hero-lead-text">
+          Find concerts, standup comedy, business conferences, and sports matches with live seat selection and digital
+          tickets.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="{% url 'events' %}" class="btn-brand">
+            Browse Events
+          </a>
+          <button type="button" class="btn-secondary-custom" id="heroCityTrigger"
+            onclick="document.getElementById('cityModal').classList.add('active')">
+            <i class="fa-solid fa-location-dot me-1 hero-location-icon"></i>
+            Select City
+          </button>
+        </div>
       </div>
-      <div class="hero-stage-overlay"></div>
     </div>
 
-    <div class="hero-content-wrapper">
-      <div class="hero-eyebrow">
-        <span class="me-1">🎟️</span> LIVE ENTERTAINMENT & TICKETING
+    <!-- Right Column: Stage Backdrop + Framed Spotlight Carousel Card -->
+    <div class="hero-right-stage">
+      <div class="hero-stage-backdrop" aria-hidden="true">
+        <img src="{% static 'images/hero_live_stage_hd.jpg' %}"
+          alt="Full HD Live Concert Arena Stage with Neon Spotlights and Laser Lighting" class="hero-stage-img" id="heroStageImg" loading="eager"
+          decoding="async">
+        <div class="concert-laser-beams" aria-hidden="true"></div>
+        <div class="concert-ambient-glow" aria-hidden="true"></div>
+        <div class="hero-stage-overlay"></div>
       </div>
 
-      <h1 class="hero-headline">
-        Book tickets for live events in <span class="hero-city-italic">your city</span>
-      </h1>
+      <div class="hero-spotlight-carousel" aria-label="Spotlight Events Carousel">
+        <div class="hero-tape-strip" aria-hidden="true"></div>
 
-      <p class="hero-lead-text">
-        Find concerts, standup comedy, business conferences, and sports matches with live seat selection and digital
-        tickets.
-      </p>
-
-      <div class="hero-cta-group">
-        <a href="{% url 'events' %}" class="btn-brand">
-          Browse Events
-        </a>
-        <button type="button" class="btn-secondary-custom" id="heroCityTrigger"
-          onclick="document.getElementById('cityModal').classList.add('active')">
-          <i class="fa-solid fa-location-dot me-1 hero-location-icon"></i>
-          Select City
+        <button type="button" class="spotlight-nav-btn prev" aria-label="Previous spotlight event">
+          <i class="fa-solid fa-arrow-left"></i>
         </button>
+
+        {% if spotlight_events %}
+          {% for ev in spotlight_events %}
+          <div class="spotlight-slide {% if forloop.first %}active{% endif %}">
+            <article class="spotlight-card" data-event-id="{{ ev.id }}" data-title="{{ ev.title }}"
+              data-venue="{{ ev.venue }}" data-category="{{ ev.category.category_name|lower }}"
+              data-category-name="{{ ev.category.category_name }}" data-city="{{ ev.venue }}"
+              data-price="{{ ev.price|floatformat:0 }}" data-date="{{ ev.event_date|date:'Y-m-d' }}"
+              data-date-formatted="{{ ev.event_date|date:'D, d M Y' }}"
+              data-date-badge="{{ ev.event_date|date:'D, d M' }}" data-image="{{ ev.get_thumbnail_url }}"
+              data-description="{{ ev.description }}" data-booked="{{ ev.total_bookings|default_if_none:0 }}">
+              <div class="card-image-wrapper">
+                <img src="{{ ev.get_thumbnail_url }}" alt="{{ ev.title }}" class="event-card-img" loading="eager">
+                <div class="spotlight-caption-overlay">
+                  <div>
+                    <div class="spotlight-caption-title">{{ ev.title }}</div>
+                    <div class="spotlight-caption-meta">
+                      <span><i class="fa-regular fa-calendar me-1" style="color: #ECA024;"></i>{{ ev.event_date|date:"d M, Y" }}</span>
+                      <span><i class="fa-solid fa-location-dot me-1" style="color: #ECA024;"></i>{{ ev.venue }}</span>
+                    </div>
+                  </div>
+                  <span class="btn-brand" style="font-size: 0.78rem; padding: 7px 14px; white-space: nowrap;">
+                    Book Now
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="spotlight-slide active">
+            <article class="spotlight-card" data-event-id="101" data-title="Ahmedabad Music Festival"
+              data-venue="GIFT City Arena" data-category="music" data-category-name="Music" data-city="Ahmedabad"
+              data-price="999" data-date="2026-10-15" data-date-formatted="Sat, 15 Oct 2026"
+              data-date-badge="Sat, 15 Oct" data-image="{% static 'images/music.jpg' %}"
+              data-description="Live concert featuring regional and national indie bands." data-booked="0">
+              <div class="card-image-wrapper">
+                <img src="{% static 'images/music.jpg' %}" alt="Ahmedabad Music Festival" class="event-card-img">
+                <div class="spotlight-caption-overlay">
+                  <div>
+                    <div class="spotlight-caption-title">Ahmedabad Music Festival</div>
+                    <div class="spotlight-caption-meta">
+                      <span><i class="fa-regular fa-calendar me-1" style="color: #ECA024;"></i>15 Oct, 2026</span>
+                      <span><i class="fa-solid fa-location-dot me-1" style="color: #ECA024;"></i>GIFT City Arena</span>
+                    </div>
+                  </div>
+                  <span class="btn-brand" style="font-size: 0.78rem; padding: 7px 14px; white-space: nowrap;">
+                    Book Now
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endif %}
+
+        <button type="button" class="spotlight-nav-btn next" aria-label="Next spotlight event">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="spotlight-dots-bar"></div>
       </div>
     </div>
   </section>
@@ -2170,11 +2850,24 @@
       {% endfor %}
     </div>
   </section>
+</div><!-- Close container for Full-Bleed Dark Navy Featured Events Band -->
 
-  <!-- Events Grid -->
-  <section class="my-5" aria-label="Featured Events">
+  <!-- Events Grid (Counter Dark Navy Section with Brushstroke Dividers) -->
+  <section class="counter-dark-events-band" aria-label="Featured Events">
+    <div class="counter-brush-top" aria-hidden="true">
+      <svg viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path fill="#151B2B" d="M0,15 L40,10 L85,17 L135,8 L195,14 L250,6 L310,13 L375,7 L435,15 L500,6 L565,12 L630,7 L695,14 L760,5 L825,13 L890,7 L955,15 L1020,6 L1085,14 L1150,8 L1215,15 L1280,7 L1345,14 L1400,9 L1440,13 L1440,24 L0,24 Z"></path>
+      </svg>
+    </div>
+
+    <div class="container">
     <div class="events-header-strip d-flex justify-content-between align-items-center mb-3">
-      <h2 class="fs-4 mb-0 text-start">Featured Events</h2>
+      <div class="d-flex align-items-center gap-3">
+        <span class="d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 10px; background: rgba(236, 160, 36, 0.16); color: #ECA024; font-size: 1.15rem;">
+          <i class="fa-solid fa-ticket"></i>
+        </span>
+        <h2 class="fs-4 mb-0 text-start">Featured <span class="events-header-accent">Events</span></h2>
+      </div>
       <div id="resultsCounter" class="filter-results-counter text-end"></div>
     </div>
 
@@ -2259,6 +2952,14 @@
             </div>
 
             <h3 class="event-title">{{ event.title }}</h3>
+
+            <div class="counter-card-cta-strip">
+              <span class="counter-card-price">₹{{ event.price|floatformat:0 }}</span>
+              <span class="counter-card-buy-link">
+                Buy Ticket
+                <span class="counter-card-arrow-circle"><i class="fa-solid fa-arrow-right"></i></span>
+              </span>
+            </div>
           </div>
         </article>
       </div>
@@ -2391,7 +3092,16 @@
         </button>
       </div>
     </div>
+    </div><!-- Close dark navy band container -->
+
+    <div class="counter-brush-bottom" aria-hidden="true">
+      <svg viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path fill="#151B2B" d="M0,0 L1440,0 L1440,12 L1390,18 L1330,10 L1265,17 L1200,9 L1135,16 L1070,11 L1005,19 L940,10 L875,17 L810,9 L745,16 L680,11 L615,18 L550,9 L485,15 L420,10 L355,18 L290,11 L225,17 L160,9 L95,16 L35,11 L0,16 Z"></path>
+      </svg>
+    </div>
   </section>
+
+<div class="container"><!-- Reopen container for Reviews & Trust Pillars -->
 
   <!-- ================= CUSTOMER REVIEWS & TRUST SECTION ================= -->
   <section class="customer-reviews-section" id="customerReviewsSection">
@@ -2411,7 +3121,7 @@
           <div>
             <div class="d-flex align-items-center justify-content-between mb-3">
               <div class="d-flex align-items-center gap-3">
-                <div class="review-author-avatar" style="background: linear-gradient(135deg, #F84464, #FF758C);">
+                <div class="review-author-avatar" style="background: linear-gradient(135deg, #ECA024, #FF758C);">
                   AJ
                 </div>
                 <div>

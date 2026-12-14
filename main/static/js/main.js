@@ -223,8 +223,11 @@
         // Disable button & show spinner
         const originalBtnHtml = submitBtn ? submitBtn.innerHTML : 'Subscribe';
         if (submitBtn) {
+          const isIconOnly = !submitBtn.textContent.trim();
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Subscribing...';
+          submitBtn.innerHTML = isIconOnly
+            ? '<i class="fa-solid fa-spinner fa-spin"></i>'
+            : '<i class="fa-solid fa-spinner fa-spin me-1"></i> Subscribing...';
         }
 
         if (msgBox) {
@@ -309,12 +312,17 @@
     init() {
       const toggleBtns = document.querySelectorAll('.theme-toggle-btn');
 
-      // Determine active theme (from attribute, localStorage, or system preference)
-      const currentTheme = document.documentElement.getAttribute('data-theme') ||
-        localStorage.getItem('ke_theme') ||
-        'dark';
+      // Determine active theme (defaults to Counter Clean Light UI)
+      const currentTheme = localStorage.getItem('ke_theme_v2') ||
+        document.documentElement.getAttribute('data-theme') ||
+        'light';
 
       this.applyTheme(currentTheme, false);
+
+      window.addEventListener('pageshow', () => {
+        const persisted = localStorage.getItem('ke_theme_v2') || 'light';
+        this.applyTheme(persisted, false);
+      });
 
       toggleBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -328,7 +336,7 @@
       // Listen for system theme changes when user has not set an explicit preference
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-          if (!localStorage.getItem('ke_theme')) {
+          if (!localStorage.getItem('ke_theme_v2')) {
             this.applyTheme(e.matches ? 'dark' : 'light', true);
           }
         });
@@ -352,7 +360,7 @@
       }
 
       try {
-        localStorage.setItem('ke_theme', theme);
+        localStorage.setItem('ke_theme_v2', theme);
       } catch (err) {}
 
       // Update ARIA labels and titles on all theme buttons

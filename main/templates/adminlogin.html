@@ -15,9 +15,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 
   <!-- Modular Production CSS -->
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=13.0">
-  <link rel="stylesheet" href="{% static 'css/main.css' %}?v=13.0">
-  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=13.0">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=20261213_counter_v1">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}?v=20261213_counter_v1">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20261213_counter_v1">
 
   <style>
     /* Force hide Microsoft Edge native password reveal eye */
@@ -39,14 +39,17 @@
 
   <script>
     (function() {
-      try {
-        const savedTheme = localStorage.getItem('ke_theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') document.documentElement.classList.add('dark');
-        else document.documentElement.classList.remove('dark');
-      } catch (e) {}
+      function syncAdminLoginTheme() {
+        try {
+          const savedTheme = localStorage.getItem('ke_theme_v2');
+          const theme = (savedTheme === 'dark') ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          if (theme === 'dark') document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      }
+      syncAdminLoginTheme();
+      window.addEventListener('pageshow', syncAdminLoginTheme);
     })();
   </script>
 </head>
@@ -114,7 +117,7 @@
 
   </div>
 
-  <script src="{% static 'js/main.js' %}?v=2.0" defer></script>
+  <script src="{% static 'js/main.js' %}?v=20261213_counter_v1" defer></script>
   <script src="{% static 'js/auth.js' %}?v=2.0" defer></script>
 </body>
 </html>

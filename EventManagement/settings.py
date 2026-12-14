@@ -16,6 +16,15 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Optional .env loader (for local SMTP / DB credentials without external packages)
+_env_path = BASE_DIR / '.env'
+if _env_path.exists():
+    for _raw_line in _env_path.read_text(encoding='utf-8').splitlines():
+        _line = _raw_line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _k, _v = _line.split('=', 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -155,3 +164,32 @@ else:
     }
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Email Configuration
+# Priority 1: Google Gmail REST API v1 (OAuth 2.0 HTTPS) when credentials are set in `.env`
+# Priority 2: SMTP when EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are set in `.env`
+# Priority 3: Django Console EmailBackend fallback for local/testing visibility
+GMAIL_API_CLIENT_ID = os.environ.get('GMAIL_API_CLIENT_ID', '')
+GMAIL_API_CLIENT_SECRET = os.environ.get('GMAIL_API_CLIENT_SECRET', '')
+GMAIL_API_REFRESH_TOKEN = os.environ.get('GMAIL_API_REFRESH_TOKEN', '')
+GMAIL_API_SENDER = os.environ.get('GMAIL_API_SENDER', '')
+
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = os.environ.get(
+        'EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend'
+    )
+    EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+    EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
+else:
+    EMAIL_BACKEND = os.environ.get(
+        'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
+    )
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    GMAIL_API_SENDER or EMAIL_HOST_USER or 'Kamnath Events <no-reply@kamnathevents.com>'
+)

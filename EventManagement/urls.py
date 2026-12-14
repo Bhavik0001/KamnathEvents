@@ -50,6 +50,7 @@ urlpatterns = [
     path('delete-event/<int:id>/', views.delete_event, name='delete_event'),
 
     path('admin-logout/', views.admin_logout, name='admin_logout'),
+    path('update-admin-profile/', views.update_admin_profile, name='update_admin_profile'),
 
     path('subscribe/', views.subscribe, name='subscribe'),
     path('delete-subscriber/<int:id>/', views.delete_subscriber, name='delete_subscriber'),
@@ -86,4 +87,4 @@ if settings.DEBUG:
     urlpatterns += static(
         settings.STATIC_URL,
         document_root=settings.STATIC_ROOT
-    )
+    )

@@ -1,47 +1,50 @@
 /* ==========================================================================
-   EVENT MANAGEMENT SYSTEM DESIGN SYSTEM
-   Clean light theme with high contrast, sharp structure, and no blur/blobs.
+   KAMNATH EVENTS - DESIGN SYSTEM
+   Counter Theme UI: Clean White, Warm Cream (#FAF2E6), Deep Navy (#151B2B),
+   & Marigold Gold Accent (#ECA024) + Dark Navy Adaptive Theme
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  /* Surfaces & Backgrounds - Clean Cinematic Light */
-  --bg-main: #F5F5FA;
+  /* Surfaces & Backgrounds - Counter Clean White & Warm Cream */
+  --bg-main: #FFFFFF;
   --bg-surface: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-subtle: #EEEEF5;
-  --bg-muted: #E2E2EC;
+  --bg-subtle: #F8F9FB;
+  --bg-muted: #F1F3F6;
+  --bg-cream: #FAF2E6;
+  --bg-navy: #151B2B;
 
   /* Text */
-  --text-primary: #1A1A24;
-  --text-secondary: #4A4C5E;
-  --text-muted: #666677;
+  --text-primary: #151B2B;
+  --text-secondary: #4B5565;
+  --text-muted: #667085;
   --text-inverse: #FFFFFF;
 
-  /* Brand Accents - BookMyShow Entertainment Signature */
-  --brand-primary: #F84464;        /* BMS Primary Crimson Red (Main Book Tickets CTA) */
-  --brand-primary-hover: #E53554;  /* BMS Secondary Light Coral (Button hover state) */
-  --brand-logo: #C4242B;           /* BMS Official Logo Red */
-  --brand-secondary: #E53554;
-  --brand-accent: #F84464;
-  --brand-gold: #F5A623;            /* Rating / Star Gold (IMDb/User stars) */
-  --brand-gold-light: #FDE8BD;
-  --brand-success: #4ABD5D;         /* Availability Green (Available seats & "Filling Fast") */
-  --brand-warning: #F5A623;
+  /* Brand Accents - Counter Marigold Gold & Deep Navy */
+  --brand-primary: #ECA024;
+  --brand-primary-hover: #D88D12;
+  --brand-logo: #ECA024;
+  --brand-secondary: #151B2B;
+  --brand-accent: #ECA024;
+  --brand-gold: #ECA024;
+  --brand-gold-light: #FAF2E6;
+  --brand-success: #16A34A;
+  --brand-warning: #ECA024;
 
   /* Borders */
-  --border-subtle: #E5E5EF;
-  --border-medium: #D5D5E2;
-  --border-dark: #F84464;
-  --border-focus: #F84464;
-  --border-card: 1.5px solid #EBEBF2;
+  --border-subtle: #E8ECF2;
+  --border-medium: #D0D7E2;
+  --border-dark: #ECA024;
+  --border-focus: #ECA024;
+  --border-card: 1px solid #EAECEF;
 
-  /* Shadows - Ambient Crimson Halo */
-  --shadow-sm: 0 1px 3px 0 rgba(26, 26, 36, 0.05);
-  --shadow-card: 0 4px 18px -2px rgba(26, 26, 36, 0.06), 0 0 16px rgba(248, 68, 100, 0.12);
-  --shadow-md: 0 10px 28px -4px rgba(26, 26, 36, 0.09), 0 0 24px rgba(248, 68, 100, 0.18);
-  --shadow-lg: 0 18px 42px -6px rgba(26, 26, 36, 0.14), 0 0 32px rgba(248, 68, 100, 0.25);
+  /* Shadows */
+  --shadow-sm: 0 1px 3px 0 rgba(21, 27, 43, 0.05);
+  --shadow-card: 0 4px 18px -2px rgba(21, 27, 43, 0.06), 0 0 12px rgba(236, 160, 36, 0.06);
+  --shadow-md: 0 10px 28px -4px rgba(21, 27, 43, 0.09), 0 0 18px rgba(236, 160, 36, 0.12);
+  --shadow-lg: 0 18px 42px -6px rgba(21, 27, 43, 0.14), 0 0 26px rgba(236, 160, 36, 0.16);
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -49,99 +52,62 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-xl: 16px;
-  --radius-card: 20px;
-  --radius-card-img: 16px;
+  --radius-card: 18px;
+  --radius-card-img: 12px;
   --radius-pill: 9999px;
 
   /* Transitions */
   --transition-fast: 150ms ease-in-out;
-  --transition-normal: 200ms ease-in-out;
+  --transition-normal: 220ms ease-in-out;
 }
 
 /* ==========================================================================
-   DARK THEME SYSTEM TOKENS - BookMyShow Deep Midnight & Crimson Entertainment
+   DARK THEME SYSTEM TOKENS - Deep Navy & Marigold Gold
    ========================================================================== */
 [data-theme="dark"],
 html.dark {
   color-scheme: dark;
 
-  /* Surfaces & Backgrounds - BMS Deep Midnight Blue-Gray */
-  --bg-main: #12131A;           /* Canvas / Main Background: Cinematic dark background */
-  --bg-surface: #1F2533;        /* Navbar / Top Header: #1F2533 */
-  --bg-card: #222433;           /* Cards / Elevated Surface: #222433 */
-  --bg-subtle: #2B2D3C;         /* Secondary Surface / Hover: #2B2D3C */
-  --bg-muted: #333547;          /* Muted container: #333547 */
+  --bg-main: #111623;
+  --bg-surface: #151B2B;
+  --bg-card: #1B2235;
+  --bg-subtle: #232B42;
+  --bg-muted: #2C354E;
+  --bg-cream: #1E2538;
+  --bg-navy: #0D111C;
 
-  /* Text - Crisp White & Muted Slate */
-  --text-primary: #FFFFFF;      /* Headlines / Primary Text: #FFFFFF */
-  --text-secondary: #C8CAD7;    /* Secondary Text */
-  --text-muted: #9698A9;        /* Secondary / Muted Text (Date, time, venue): #9698A9 */
-  --text-inverse: #12131A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-inverse: #151B2B;
 
-  /* Brand Accents - BookMyShow Signature */
-  --brand-primary: #F84464;        /* BMS Primary Crimson Red (Main CTA, logo accent, active tabs) */
-  --brand-primary-hover: #E53554;  /* BMS Secondary Light Coral (Button hover state) */
-  --brand-logo: #C4242B;           /* BMS Brand Logo Red */
-  --brand-secondary: #E53554;
-  --brand-accent: #F84464;
-  --brand-gold: #F5A623;            /* Rating / Star Gold (IMDb/User rating stars) */
-  --brand-gold-light: #FDE8BD;
-  --brand-success: #4ABD5D;         /* Availability Green (Available seats & "Filling Fast") */
-  --brand-warning: #F5A623;
+  --brand-primary: #ECA024;
+  --brand-primary-hover: #F5B23E;
+  --brand-logo: #ECA024;
+  --brand-secondary: #F5B23E;
+  --brand-accent: #ECA024;
+  --brand-gold: #ECA024;
+  --brand-gold-light: rgba(236, 160, 36, 0.16);
+  --brand-success: #22C55E;
+  --brand-warning: #ECA024;
 
-  /* Borders & Dividers */
-  --border-subtle: #333547;       /* Card Borders / Dividers: #333547 */
-  --border-medium: #3A3D52;
-  --border-dark: #F84464;
-  --border-focus: #F84464;
-  --border-card: 1.5px solid #333547;
+  --border-subtle: #2A3249;
+  --border-medium: #36405C;
+  --border-dark: #ECA024;
+  --border-focus: #ECA024;
+  --border-card: 1px solid #2A3249;
 
-  /* Shadows with Crimson Cinematic Depth */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.6);
-  --shadow-card: 0 4px 18px 0 rgba(0, 0, 0, 0.7), 0 0 18px rgba(248, 68, 100, 0.16);
-  --shadow-md: 0 8px 26px -2px rgba(0, 0, 0, 0.8), 0 0 24px rgba(248, 68, 100, 0.24);
-  --shadow-lg: 0 16px 38px -4px rgba(0, 0, 0, 0.9), 0 0 35px rgba(248, 68, 100, 0.35);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 6px 20px 0 rgba(0, 0, 0, 0.5), 0 0 14px rgba(236, 160, 36, 0.08);
+  --shadow-md: 0 10px 28px -2px rgba(0, 0, 0, 0.65), 0 0 20px rgba(236, 160, 36, 0.14);
+  --shadow-lg: 0 18px 40px -4px rgba(0, 0, 0, 0.78), 0 0 28px rgba(236, 160, 36, 0.2);
 }
 
-/* System preference fallback when no manual choice has been stored */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg-main: #12131A;
-    --bg-surface: #1F2533;
-    --bg-card: #222433;
-    --bg-subtle: #2B2D3C;
-    --bg-muted: #333547;
-    --text-primary: #FFFFFF;
-    --text-secondary: #C8CAD7;
-    --text-muted: #9698A9;
-    --text-inverse: #12131A;
-    --brand-primary: #F84464;
-    --brand-primary-hover: #E53554;
-    --brand-logo: #C4242B;
-    --brand-secondary: #E53554;
-    --brand-accent: #F84464;
-    --brand-gold: #F5A623;
-    --brand-gold-light: #FDE8BD;
-    --brand-success: #4ABD5D;
-    --brand-warning: #F5A623;
-    --border-subtle: #333547;
-    --border-medium: #3A3D52;
-    --border-dark: #F84464;
-    --border-focus: #F84464;
-    --border-card: 1.5px solid #333547;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.6);
-    --shadow-card: 0 4px 18px 0 rgba(0, 0, 0, 0.7), 0 0 18px rgba(248, 68, 100, 0.16);
-    --shadow-md: 0 8px 26px -2px rgba(0, 0, 0, 0.8), 0 0 24px rgba(248, 68, 100, 0.24);
-    --shadow-lg: 0 16px 38px -4px rgba(0, 0, 0, 0.9), 0 0 35px rgba(248, 68, 100, 0.35);
-  }
-}
-
-/* Smooth, effortless transition class during user toggle action */
+/* Smooth transition class during user toggle action */
 html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
@@ -157,30 +123,9 @@ html.theme-transitioning *::after {
 }
 
 /* Hide Microsoft Edge / IE native password reveal & clear controls */
-::-ms-reveal {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-}
-
-input::-ms-reveal {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-}
-
-::-ms-clear {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-}
-
+::-ms-reveal,
+input::-ms-reveal,
+::-ms-clear,
 input::-ms-clear {
   display: none !important;
   width: 0 !important;
@@ -211,7 +156,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
   font-weight: 700;
   margin-top: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 a {
@@ -239,33 +184,33 @@ img {
   border-radius: var(--radius-sm);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-dark);
+  background: var(--brand-primary);
 }
 
-/* Buttons */
+/* Buttons (Counter Theme Gold CTA) */
 .btn-brand {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   background-color: var(--brand-primary);
-  color: #FFFFFF !important;
+  color: #151B2B !important;
   font-weight: 700;
   font-size: 0.9rem;
-  padding: 9px 18px;
+  padding: 10px 20px;
   border-radius: var(--radius-md);
   border: 1px solid var(--brand-primary);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(248, 68, 100, 0.35);
+  box-shadow: 0 4px 14px rgba(236, 160, 36, 0.28);
   transition: all var(--transition-fast);
 }
 
 .btn-brand:hover {
   background-color: var(--brand-primary-hover);
-  color: #FFFFFF !important;
+  color: #151B2B !important;
   border-color: var(--brand-primary-hover);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(248, 68, 100, 0.5);
+  box-shadow: 0 6px 20px rgba(236, 160, 36, 0.42);
 }
 
 .btn-secondary-custom {
@@ -277,18 +222,18 @@ img {
   color: var(--text-primary);
   font-weight: 600;
   font-size: 0.9rem;
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-medium);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .btn-secondary-custom:hover {
-  background-color: var(--bg-subtle);
-  color: var(--brand-primary);
+  background-color: var(--bg-cream);
+  color: var(--text-primary);
   border-color: var(--brand-primary);
-  box-shadow: 0 0 12px rgba(248, 68, 100, 0.2);
+  box-shadow: 0 4px 12px rgba(236, 160, 36, 0.16);
   transform: translateY(-1px);
 }
 
@@ -297,7 +242,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   font-size: 0.75rem;
   font-weight: 600;
   border-radius: var(--radius-sm);
@@ -307,15 +252,15 @@ img {
 }
 
 .badge-clean-primary {
-  background: rgba(248, 68, 100, 0.14);
-  color: #F84464;
-  border: 1px solid rgba(248, 68, 100, 0.35);
+  background: rgba(236, 160, 36, 0.14);
+  color: #B47209;
+  border: 1px solid rgba(236, 160, 36, 0.35);
 }
 
 .badge-clean-success {
-  background: rgba(74, 189, 93, 0.16);
-  color: #4ABD5D;
-  border: 1px solid rgba(74, 189, 93, 0.35);
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803D;
+  border: 1px solid rgba(22, 163, 74, 0.32);
 }
 
 /* Universal Layout, Card, Border & Typography Utilities */
@@ -374,9 +319,7 @@ img {
   font-weight: 500 !important;
 }
 
-/* ==========================================================================
-   Dark Theme Specific Utility & Component Overrides
-   ========================================================================== */
+/* Dark Theme Overrides */
 [data-theme="dark"] .bg-white,
 html.dark .bg-white {
   background-color: var(--bg-surface) !important;
@@ -396,16 +339,16 @@ html.dark .badge-clean {
 
 [data-theme="dark"] .badge-clean-primary,
 html.dark .badge-clean-primary {
-  background: rgba(248, 68, 100, 0.18);
-  color: #F84464;
-  border: 1px solid rgba(248, 68, 100, 0.35);
+  background: rgba(236, 160, 36, 0.18);
+  color: #F5B23E;
+  border: 1px solid rgba(236, 160, 36, 0.35);
 }
 
 [data-theme="dark"] .badge-clean-success,
 html.dark .badge-clean-success {
-  background: rgba(74, 189, 93, 0.16);
-  color: #4ABD5D;
-  border: 1px solid rgba(74, 189, 93, 0.35);
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ADE80;
+  border: 1px solid rgba(34, 197, 94, 0.35);
 }
 
 [data-theme="dark"] .btn-secondary-custom,
@@ -418,7 +361,6 @@ html.dark .btn-secondary-custom {
 [data-theme="dark"] .btn-secondary-custom:hover,
 html.dark .btn-secondary-custom:hover {
   background-color: var(--bg-subtle);
-  color: var(--text-primary);
-  border-color: var(--border-dark);
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
 }
-

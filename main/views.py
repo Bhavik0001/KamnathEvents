@@ -1,14 +1,27 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.models import User as DjangoAuthUser
 from django.contrib.auth.hashers import make_password, check_password
 from django.utils import timezone
 from django.http import HttpResponse, JsonResponse
 from django.conf import settings
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.core.mail import EmailMultiAlternatives
+from django.utils.html import escape
 import textwrap
 import os
 import io
+import re
+import json
+import base64
+import logging
+import urllib.parse
+import urllib.request
+
+logger = logging.getLogger(__name__)
 from .models import User
 from .models import Contact
 from .models import Admin
@@ -18,6 +31,7 @@ from .models import Category
 from .models import Booking
 from django.db import transaction
 from django.db.models import Count, Sum, F, Prefetch, Q
+from django.db.models.functions import Coalesce
 
 
 def consolidate_duplicate_bookings():
@@ -142,7 +156,29 @@ def dashboard(request):
 
     consolidate_duplicate_bookings()
 
-    events = Event.objects.all()
+    today = timezone.localdate()
+
+    events = list(
+        Event.objects.select_related("category")
+        .annotate(
+            active_bookings_count=Count("booking", filter=~Q(booking__status="Cancelled")),
+            passes_sold=Coalesce(Sum("booking__quantity", filter=~Q(booking__status="Cancelled")), 0),
+        )
+        .order_by("event_date", "id")
+    )
+    total_active_event_passes = sum(int(ev.passes_sold or 0) for ev in events)
+    event_month_map = {}
+    for ev in events:
+        passes = int(ev.passes_sold or 0)
+        ev.sold_share_pct = round((passes / total_active_event_passes) * 100) if total_active_event_passes > 0 else 0
+        ev.is_upcoming = ev.event_date >= today
+        if ev.event_date:
+            em_key = ev.event_date.strftime("%Y-%m")
+            event_month_map[em_key] = ev.event_date.strftime("%b, %Y")
+    event_months = [
+        {"key": k, "label": event_month_map[k]}
+        for k in sorted(event_month_map.keys())
+    ]
     categories = Category.objects.annotate(
         event_count=Count("event")
     ).order_by("category_name")
@@ -150,13 +186,15 @@ def dashboard(request):
 
     bookings = Booking.objects.select_related(
         "user",
-        "event"
+        "event",
+        "event__category",
     ).order_by("id")
 
     recent_bookings = Booking.objects.select_related(
         "user",
-        "event"
-    ).order_by("id")
+        "event",
+        "event__category",
+    ).order_by("-id")
 
     users = User.objects.annotate(
         total_bookings=Count("booking")
@@ -168,14 +206,20 @@ def dashboard(request):
     # DASHBOARD COUNTS
     # ==========================
 
-    total_events = Event.objects.count()
-    total_bookings = Booking.objects.count()
-    total_customers = User.objects.count()
-    new_inquiries = Contact.objects.count()
-    total_subscribers = Subscribe.objects.count()
+    total_events = len(events)
+    total_bookings = bookings.count()
+    total_customers = users.count()
+    new_inquiries = contacts.count()
+    total_subscribers = subscribers.count()
+    confirmed_bookings_count = Booking.objects.filter(status="Confirmed").count()
+    total_passes_sold = (
+        Booking.objects.exclude(status="Cancelled").aggregate(total=Sum("quantity"))["total"]
+        or 0
+    )
+    confirmed_rate = round((confirmed_bookings_count / total_bookings) * 100) if total_bookings else 0
 
     # ==========================
-    # REPORTS
+    # REPORTS & UPCOMING EVENTS
     # ==========================
 
     # Total booking value
@@ -195,6 +239,71 @@ def dashboard(request):
         )
     ).order_by("-total_bookings")
 
+    # Upcoming events (nearest future dates first, fallback to recent events)
+    upcoming_list = list(
+        Event.objects.filter(event_date__gte=today)
+        .select_related("category")
+        .annotate(total_bookings=Count("booking"))
+        .order_by("event_date", "id")[:8]
+    )
+    if not upcoming_list:
+        upcoming_list = list(
+            Event.objects.select_related("category")
+            .annotate(total_bookings=Count("booking"))
+            .order_by("-event_date", "id")[:8]
+        )
+
+    for ev in upcoming_list:
+        ev.days_left = (ev.event_date - today).days
+        ev.is_upcoming = ev.days_left >= 0
+
+    # ==========================
+    # CHART.JS & FILTER PAYLOAD
+    # ==========================
+
+    bookings_analytics = []
+    month_map = {}
+    booking_years = set()
+    for b in bookings:
+        b_date = b.booking_date or today
+        m_key = b_date.strftime("%Y-%m")
+        m_label = b_date.strftime("%b, %Y")
+        month_map[m_key] = m_label
+        booking_years.add(b_date.year)
+        bookings_analytics.append({
+            "id": b.id,
+            "status": b.status,
+            "quantity": int(b.quantity or 1),
+            "revenue": float(b.total_price),
+            "date": b_date.isoformat(),
+            "monthKey": m_key,
+            "monthLabel": m_label,
+            "eventTitle": b.event.title,
+        })
+
+    available_months = [
+        {"key": k, "label": month_map[k]}
+        for k in sorted(month_map.keys(), reverse=True)
+    ]
+
+    dashboard_chart_data = {
+        "defaultYear": max(booking_years) if booking_years else today.year,
+        "bookings": bookings_analytics,
+        "availableMonths": available_months,
+        "categories": [
+            {"name": c.category_name, "count": int(c.event_count or 0)}
+            for c in categories
+        ],
+        "eventsPerformance": [
+            {
+                "title": ev.title,
+                "bookings": int(ev.total_bookings or 0),
+                "category": ev.category.category_name if ev.category else "General",
+            }
+            for ev in event_performance[:8]
+        ],
+    }
+
     # ==========================
     # ACTIVE SECTION
     # ==========================
@@ -210,6 +319,8 @@ def dashboard(request):
         "contacts": contacts,
         "bookings": bookings,
         "recent_bookings": recent_bookings,
+        "upcoming_events": upcoming_list,
+        "event_months": event_months,
         "users": users,
         "subscribers": subscribers,
 
@@ -219,10 +330,16 @@ def dashboard(request):
         "total_customers": total_customers,
         "new_inquiries": new_inquiries,
         "total_subscribers": total_subscribers,
+        "confirmed_bookings_count": confirmed_bookings_count,
+        "confirmed_rate": confirmed_rate,
+        "total_passes_sold": total_passes_sold,
+        "available_months": available_months,
+        "current_period_label": available_months[0]["label"] if available_months else today.strftime("%b, %Y"),
 
-        # Reports
+        # Reports & Charts
         "total_booking_value": total_booking_value,
         "event_performance": event_performance,
+        "dashboard_chart_data": dashboard_chart_data,
 
         "active_section": active_section,
     })
@@ -236,7 +353,113 @@ def admin_logout(request):
     logout(request)
     request.session.pop("admin_id", None)
     request.session.pop("admin_name", None)
-    return redirect("admin_login")
+    request.session["auth_success"] = "Account has been logged out."
+    return redirect("home")
+
+
+def update_admin_profile(request):
+    """Validate and update the logged-in admin's username and/or password."""
+    is_ajax = (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or request.POST.get("ajax") == "1"
+    )
+
+    if not is_admin_authenticated(request):
+        if is_ajax:
+            return JsonResponse({"success": False, "error": "Admin authentication required."}, status=403)
+        return redirect("admin_login")
+
+    if request.method != "POST":
+        if is_ajax:
+            return JsonResponse({"success": False, "error": "Invalid request method."}, status=405)
+        return redirect("admin_dashboard")
+
+    current_password = request.POST.get("current_password", "").strip()
+    new_username = request.POST.get("new_username", "").strip()
+    new_password = request.POST.get("new_password", "").strip()
+    confirm_password = request.POST.get("confirm_password", "").strip()
+
+    if not current_password:
+        return JsonResponse({"success": False, "error": "Please enter your current password to confirm changes."}, status=400)
+
+    if not new_username or len(new_username) < 3 or len(new_username) > 50:
+        return JsonResponse({"success": False, "error": "Admin username must be between 3 and 50 characters."}, status=400)
+
+    if not re.match(r"^[A-Za-z0-9_. -]+$", new_username) or not re.search(r"[A-Za-z0-9]", new_username):
+        return JsonResponse({"success": False, "error": "Username can only contain letters, numbers, spaces, dots, hyphens, or underscores."}, status=400)
+
+    if new_password or confirm_password:
+        if len(new_password) < 6:
+            return JsonResponse({"success": False, "error": "New password must be at least 6 characters long."}, status=400)
+        if new_password != confirm_password:
+            return JsonResponse({"success": False, "error": "New password and confirm password do not match."}, status=400)
+
+    django_user = getattr(request, "user", None)
+    if django_user and django_user.is_authenticated and (django_user.is_staff or django_user.is_superuser):
+        if not django_user.check_password(current_password):
+            return JsonResponse({"success": False, "error": "Current password is incorrect."}, status=400)
+
+        old_username = django_user.username
+        if new_username == old_username and not new_password:
+            return JsonResponse({"success": False, "error": "No changes detected. Update the username or enter a new password."}, status=400)
+
+        if (
+            new_username.lower() != old_username.lower()
+            and DjangoAuthUser.objects.filter(username__iexact=new_username).exclude(id=django_user.id).exists()
+        ):
+            return JsonResponse({"success": False, "error": "That admin username is already in use."}, status=400)
+
+        django_user.username = new_username
+        if new_password:
+            django_user.set_password(new_password)
+        django_user.save()
+        if new_password:
+            update_session_auth_hash(request, django_user)
+
+        # Keep mirrored custom Admin row in sync if one exists with the same name
+        mirrored_admin = Admin.objects.filter(name__iexact=old_username).first()
+        if mirrored_admin:
+            mirrored_admin.name = new_username
+            if new_password:
+                mirrored_admin.password = make_password(new_password)
+            mirrored_admin.save()
+
+        request.session["admin_name"] = django_user.get_full_name() or django_user.username
+        return JsonResponse({
+            "success": True,
+            "message": "Admin credentials updated successfully.",
+            "admin_name": request.session["admin_name"],
+        })
+
+    admin_id = request.session.get("admin_id")
+    admin_obj = Admin.objects.filter(id=admin_id).first() if admin_id else None
+    if not admin_obj:
+        return JsonResponse({"success": False, "error": "Admin account record could not be found."}, status=404)
+
+    password_ok = check_password(current_password, admin_obj.password) or (admin_obj.password == current_password)
+    if not password_ok:
+        return JsonResponse({"success": False, "error": "Current password is incorrect."}, status=400)
+
+    if new_username == admin_obj.name and not new_password:
+        return JsonResponse({"success": False, "error": "No changes detected. Update the username or enter a new password."}, status=400)
+
+    if (
+        new_username.lower() != admin_obj.name.lower()
+        and Admin.objects.filter(name__iexact=new_username).exclude(id=admin_obj.id).exists()
+    ):
+        return JsonResponse({"success": False, "error": "That admin username is already taken."}, status=400)
+
+    admin_obj.name = new_username
+    if new_password:
+        admin_obj.password = make_password(new_password)
+    admin_obj.save()
+
+    request.session["admin_name"] = admin_obj.name
+    return JsonResponse({
+        "success": True,
+        "message": "Admin credentials updated successfully.",
+        "admin_name": admin_obj.name,
+    })
 
 
 # ==========================
@@ -264,13 +487,24 @@ def index(request):
         # SIGNUP
         # =====================
         if form_type == "signup":
-            name = request.POST.get("name", "").strip()
+            name = re.sub(r"\s+", " ", request.POST.get("name", "").strip())
             email = request.POST.get("email", "").strip()
             password = request.POST.get("password", "").strip()
             confirm_password = request.POST.get("confirm_password", "").strip()
 
+            email_valid = True
+            if email:
+                try:
+                    validate_email(email)
+                except ValidationError:
+                    email_valid = False
+
             if not name or not email or not password:
                 error = "Please fill in all required fields."
+            elif not re.fullmatch(r"[A-Za-z]+(?:\s+[A-Za-z]+)*", name):
+                error = "Full Name must contain only letters and spaces (no @, numbers, or special characters)."
+            elif not email_valid:
+                error = "Please enter a valid email address."
             elif len(password) < 6:
                 error = "Password must be at least 6 characters long."
             elif password != confirm_password:
@@ -313,8 +547,17 @@ def index(request):
             email = request.POST.get("email", "").strip()
             password = request.POST.get("password", "").strip()
 
+            email_valid = True
+            if email:
+                try:
+                    validate_email(email)
+                except ValidationError:
+                    email_valid = False
+
             if not email or not password:
                 error = "Please enter both your email address and password."
+            elif not email_valid:
+                error = "Please enter a valid email address."
             else:
                 user = User.objects.filter(email__iexact=email).first()
 
@@ -349,6 +592,45 @@ def index(request):
                 return JsonResponse({"success": False, "error": error}, status=400)
             request.session["auth_error"] = error
             request.session["auth_tab"] = "login"
+            return redirect(next_url)
+
+        # =====================
+        # FORGOT / RESET PASSWORD
+        # =====================
+        elif form_type == "forgot_password":
+            email = request.POST.get("email", "").strip()
+            new_password = request.POST.get("new_password", "").strip()
+            confirm_new_password = request.POST.get("confirm_new_password", "").strip()
+
+            if not email or not new_password or not confirm_new_password:
+                error = "Please enter your registered email and new password."
+            elif len(new_password) < 6:
+                error = "New password must be at least 6 characters long."
+            elif new_password != confirm_new_password:
+                error = "New passwords do not match. Please verify."
+            else:
+                user = User.objects.filter(email__iexact=email).first()
+                if not user:
+                    error = "No account found with this email address. Please sign up first."
+                else:
+                    user.password = make_password(new_password)
+                    user.save(update_fields=["password"])
+                    success_message = "Password reset successfully! You can now sign in with your new password."
+                    if is_ajax:
+                        return JsonResponse({
+                            "success": True,
+                            "reset_done": True,
+                            "email": user.email,
+                            "message": success_message,
+                        })
+                    request.session["auth_success"] = success_message
+                    request.session["auth_tab"] = "login"
+                    return redirect(next_url)
+
+            if is_ajax:
+                return JsonResponse({"success": False, "error": error}, status=400)
+            request.session["auth_error"] = error
+            request.session["auth_tab"] = "forgot"
             return redirect(next_url)
 
     ensure_default_events()
@@ -461,6 +743,231 @@ def admin(request):
     )
 
 
+def _build_site_events_url(request=None):
+    """Build an absolute URL to the events catalog when a request is available."""
+    if request is not None:
+        try:
+            return request.build_absolute_uri("/events/")
+        except Exception:
+            pass
+    return "/events/"
+
+
+def _is_gmail_api_configured():
+    """Return True when Google Gmail REST API v1 OAuth2 credentials are configured."""
+    return bool(
+        getattr(settings, "GMAIL_API_CLIENT_ID", "")
+        and getattr(settings, "GMAIL_API_CLIENT_SECRET", "")
+        and getattr(settings, "GMAIL_API_REFRESH_TOKEN", "")
+    )
+
+
+def _get_gmail_api_access_token(client_id, client_secret, refresh_token):
+    """Exchange a Google OAuth 2.0 refresh token for a short-lived Gmail access token."""
+    token_payload = urllib.parse.urlencode(
+        {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh_token,
+            "grant_type": "refresh_token",
+        }
+    ).encode("utf-8")
+
+    token_req = urllib.request.Request(
+        "https://oauth2.googleapis.com/token",
+        data=token_payload,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    with urllib.request.urlopen(token_req, timeout=15) as resp:
+        token_data = json.loads(resp.read().decode("utf-8"))
+
+    access_token = token_data.get("access_token")
+    if not access_token:
+        raise ValueError("Google OAuth token response did not include an access_token.")
+    return access_token
+
+
+def _send_via_gmail_api(msg):
+    """Send a Django EmailMultiAlternatives message over Google Gmail REST API v1 (HTTPS)."""
+    access_token = _get_gmail_api_access_token(
+        settings.GMAIL_API_CLIENT_ID,
+        settings.GMAIL_API_CLIENT_SECRET,
+        settings.GMAIL_API_REFRESH_TOKEN,
+    )
+
+    # Build RFC 2822 MIME email bytes and encode as base64url for Gmail `Message.raw`
+    raw_bytes = msg.message().as_bytes()
+    raw_b64 = base64.urlsafe_b64encode(raw_bytes).decode("ascii")
+    payload = json.dumps({"raw": raw_b64}).encode("utf-8")
+
+    api_req = urllib.request.Request(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(api_req, timeout=15) as resp:
+        api_data = json.loads(resp.read().decode("utf-8"))
+    return bool(api_data.get("id"))
+
+
+def _send_email_safe(subject, text_body, html_body, to_list, bcc_list=None):
+    """Dispatch multipart text/HTML email via Gmail REST API v1 or Django EmailBackend."""
+    try:
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=text_body,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=to_list,
+            bcc=bcc_list or [],
+        )
+        msg.attach_alternative(html_body, "text/html")
+
+        if _is_gmail_api_configured():
+            return _send_via_gmail_api(msg)
+
+        msg.send(fail_silently=False)
+        return True
+    except Exception as exc:
+        logger.warning("Email notification skipped/failed: %s", exc)
+        return False
+
+
+def send_subscription_confirmation_email(subscriber_email, request=None):
+    """Send welcome confirmation email with upcoming event details when a user subscribes."""
+    events_url = _build_site_events_url(request)
+    today = timezone.localdate()
+    upcoming = list(
+        Event.objects.filter(event_date__gte=today)
+        .select_related("category")
+        .order_by("event_date", "id")[:5]
+    )
+    if not upcoming:
+        upcoming = list(
+            Event.objects.select_related("category")
+            .order_by("-event_date", "-id")[:5]
+        )
+
+    subject = "Subscription Confirmed & Upcoming Events | Kamnath Events"
+
+    event_lines_text = []
+    event_rows_html = []
+    for ev in upcoming:
+        ev_date = ev.event_date.strftime("%d %b %Y") if hasattr(ev.event_date, "strftime") else str(ev.event_date)
+        cat_name = ev.category.category_name if getattr(ev, "category", None) else "Live Event"
+        price_str = f"{ev.price:.0f}" if hasattr(ev, "price") else str(ev.price)
+        event_lines_text.append(f"- {ev.title} ({cat_name}) | {ev_date} | {ev.venue} | Rs. {price_str}")
+        event_rows_html.append(
+            f"<tr>"
+            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#151B2B;font-weight:600;'>{escape(ev.title)}</td>"
+            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#475569;'>{escape(ev_date)}</td>"
+            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#475569;'>{escape(ev.venue)}</td>"
+            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#B47209;font-weight:700;'>₹{escape(price_str)}</td>"
+            f"</tr>"
+        )
+
+    events_text_block = "\n".join(event_lines_text) if event_lines_text else "Check our Events page for the latest schedule."
+    events_html_block = (
+        f"<table style='width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;margin:14px 0;'>"
+        f"<thead><tr style='background:#FAF2E6;text-align:left;'>"
+        f"<th style='padding:8px 10px;color:#151B2B;'>Event</th>"
+        f"<th style='padding:8px 10px;color:#151B2B;'>Date</th>"
+        f"<th style='padding:8px 10px;color:#151B2B;'>Venue</th>"
+        f"<th style='padding:8px 10px;color:#151B2B;'>Price</th>"
+        f"</tr></thead><tbody>{''.join(event_rows_html)}</tbody></table>"
+        if event_rows_html
+        else ""
+    )
+
+    text_body = (
+        f"Hi there,\n\n"
+        f"Thank you for subscribing to Kamnath Events with {subscriber_email}!\n"
+        f"You have successfully subscribed to our newsletter.\n\n"
+        f"Upcoming Events Details:\n"
+        f"{events_text_block}\n\n"
+        f"Whenever an organizer adds a new live event or updates event details, "
+        f"you will receive an email alert right away.\n\n"
+        f"Explore upcoming events: {events_url}\n\n"
+        f"Warm regards,\nKamnath Events Team"
+    )
+    safe_email = escape(subscriber_email)
+    safe_url = escape(events_url)
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+      <h2 style="color:#151B2B;margin-top:0;">Welcome to Kamnath <span style="color:#ECA024;">Events</span>!</h2>
+      <p style="color:#1e293b;font-size:15px;line-height:1.6;">
+        You have <strong>subscribed successfully</strong> with <strong>{safe_email}</strong>.
+      </p>
+      <p style="color:#475569;font-size:14px;line-height:1.6;">
+        Here are our upcoming event details. You will also get instant email alerts whenever our team adds or updates an event:
+      </p>
+      {events_html_block}
+      <a href="{safe_url}" style="display:inline-block;margin-top:10px;padding:10px 20px;background:#ECA024;color:#151B2B;text-decoration:none;border-radius:8px;font-weight:bold;">
+        Browse Upcoming Events
+      </a>
+      <p style="color:#64748b;font-size:12px;margin-top:24px;">Kamnath Events • Official Live Entertainment &amp; Ticketing</p>
+    </div>
+    """
+    return _send_email_safe(subject, text_body, html_body, [subscriber_email])
+
+
+def notify_subscribers_about_event(event, action_type="created", request=None):
+    """Email all newsletter subscribers via BCC when an event is added or updated."""
+    recipient_list = list(Subscribe.objects.values_list("email", flat=True).distinct())
+    if not recipient_list:
+        return 0
+
+    events_url = _build_site_events_url(request)
+    is_new = action_type == "created"
+    action_label = "New Event Added" if is_new else "Event Details Updated"
+    subject = f"{action_label}: {event.title} | Kamnath Events"
+
+    date_val = getattr(event, "event_date", "")
+    date_display = date_val.strftime("%d %b %Y") if hasattr(date_val, "strftime") else str(date_val)
+    cat_obj = getattr(event, "category", None)
+    cat_name = getattr(cat_obj, "category_name", "Live Event") if cat_obj else "Live Event"
+    venue_display = str(getattr(event, "venue", "") or "")
+    price_display = str(getattr(event, "price", "0"))
+    desc_display = str(getattr(event, "description", "") or "")
+
+    text_body = (
+        f"Hello Subscriber,\n\n"
+        f"{'A brand new event has just been added' if is_new else 'An upcoming event has been updated'} on Kamnath Events:\n\n"
+        f"Event: {event.title}\n"
+        f"Category: {cat_name}\n"
+        f"Date: {date_display}\n"
+        f"Venue: {venue_display}\n"
+        f"Ticket Price: Rs. {price_display}\n\n"
+        f"Details: {desc_display}\n\n"
+        f"Book your passes now: {events_url}\n\n"
+        f"— Kamnath Events Team"
+    )
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
+      <span style="display:inline-block;padding:4px 10px;background:#FAF2E6;color:#B47209;border-radius:20px;font-size:12px;font-weight:bold;text-transform:uppercase;">
+        {escape(action_label)}
+      </span>
+      <h2 style="color:#151B2B;margin:12px 0 8px 0;">{escape(event.title)}</h2>
+      <p style="color:#475569;font-size:14px;line-height:1.5;margin-bottom:16px;">{escape(desc_display)}</p>
+      <table style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+        <tr><td style="padding:8px 12px;color:#64748b;font-weight:bold;">Category</td><td style="padding:8px 12px;color:#0f172a;">{escape(cat_name)}</td></tr>
+        <tr><td style="padding:8px 12px;color:#64748b;font-weight:bold;">Date</td><td style="padding:8px 12px;color:#0f172a;">{escape(date_display)}</td></tr>
+        <tr><td style="padding:8px 12px;color:#64748b;font-weight:bold;">Venue</td><td style="padding:8px 12px;color:#0f172a;">{escape(venue_display)}</td></tr>
+        <tr><td style="padding:8px 12px;color:#64748b;font-weight:bold;">Ticket Price</td><td style="padding:8px 12px;color:#B47209;font-weight:bold;">₹{escape(price_display)}</td></tr>
+      </table>
+      <a href="{escape(events_url)}" style="display:inline-block;margin-top:18px;padding:10px 22px;background:#ECA024;color:#151B2B;text-decoration:none;border-radius:8px;font-weight:bold;">
+        View Event &amp; Book Passes
+      </a>
+    </div>
+    """
+    sent = _send_email_safe(subject, text_body, html_body, [settings.DEFAULT_FROM_EMAIL], bcc_list=recipient_list)
+    return len(recipient_list) if sent else 0
+
+
 # ==========================
 # SUBSSCRIBE FORM
 # ==========================
@@ -474,7 +981,14 @@ def subscribe(request):
             or request.content_type == "application/json"
         )
 
-        if not email or "@" not in email:
+        email_valid = bool(email)
+        if email_valid:
+            try:
+                validate_email(email)
+            except ValidationError:
+                email_valid = False
+
+        if not email_valid:
             if is_ajax:
                 return JsonResponse(
                     {
@@ -488,7 +1002,21 @@ def subscribe(request):
 
         if not Subscribe.objects.filter(email__iexact=email).exists():
             Subscribe.objects.create(email=email)
-            message = "You have subscribed successfully!"
+            email_sent = send_subscription_confirmation_email(email, request=request)
+            if email_sent:
+                if (
+                    not _is_gmail_api_configured()
+                    and getattr(settings, "EMAIL_BACKEND", "") == "django.core.mail.backends.console.EmailBackend"
+                ):
+                    message = (
+                        f"Subscribed with {email}! (Add Gmail API or SMTP credentials in .env to send to Gmail inbox.)"
+                    )
+                else:
+                    message = f"You have subscribed successfully! A confirmation email has been sent to {email}."
+            else:
+                message = (
+                    f"Subscribed with {email}, but Gmail delivery failed. Check your .env Gmail API / SMTP credentials."
+                )
             if is_ajax:
                 return JsonResponse(
                     {
@@ -536,7 +1064,7 @@ def add_event(request):
 
         category = get_object_or_404(Category, id=category_id)
 
-        Event.objects.create(
+        new_event = Event.objects.create(
             title=title,
             category=category,
             event_date=event_date,
@@ -545,6 +1073,7 @@ def add_event(request):
             image=image,
             description=description
         )
+        notify_subscribers_about_event(new_event, action_type="created", request=request)
 
         return redirect("/dashboard/?section=events")
 
@@ -578,6 +1107,7 @@ def edit_event(request, id):
         event.description = request.POST.get("description")
 
         event.save()
+        notify_subscribers_about_event(event, action_type="updated", request=request)
 
         return redirect("/dashboard/?section=events")
 
@@ -871,6 +1401,7 @@ def my_bookings(request):
 
 def user_logout(request):
     request.session.flush()
+    request.session["auth_success"] = "Account has been logged out."
     return redirect("events")
 
 
