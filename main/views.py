@@ -15,11 +15,7 @@ import textwrap
 import os
 import io
 import re
-import json
-import base64
 import logging
-import urllib.parse
-import urllib.request
 
 logger = logging.getLogger(__name__)
 from .models import User
@@ -753,70 +749,8 @@ def _build_site_events_url(request=None):
     return "/events/"
 
 
-def _is_gmail_api_configured():
-    """Return True when Google Gmail REST API v1 OAuth2 credentials are configured."""
-    return bool(
-        getattr(settings, "GMAIL_API_CLIENT_ID", "")
-        and getattr(settings, "GMAIL_API_CLIENT_SECRET", "")
-        and getattr(settings, "GMAIL_API_REFRESH_TOKEN", "")
-    )
-
-
-def _get_gmail_api_access_token(client_id, client_secret, refresh_token):
-    """Exchange a Google OAuth 2.0 refresh token for a short-lived Gmail access token."""
-    token_payload = urllib.parse.urlencode(
-        {
-            "client_id": client_id,
-            "client_secret": client_secret,
-            "refresh_token": refresh_token,
-            "grant_type": "refresh_token",
-        }
-    ).encode("utf-8")
-
-    token_req = urllib.request.Request(
-        "https://oauth2.googleapis.com/token",
-        data=token_payload,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        method="POST",
-    )
-    with urllib.request.urlopen(token_req, timeout=15) as resp:
-        token_data = json.loads(resp.read().decode("utf-8"))
-
-    access_token = token_data.get("access_token")
-    if not access_token:
-        raise ValueError("Google OAuth token response did not include an access_token.")
-    return access_token
-
-
-def _send_via_gmail_api(msg):
-    """Send a Django EmailMultiAlternatives message over Google Gmail REST API v1 (HTTPS)."""
-    access_token = _get_gmail_api_access_token(
-        settings.GMAIL_API_CLIENT_ID,
-        settings.GMAIL_API_CLIENT_SECRET,
-        settings.GMAIL_API_REFRESH_TOKEN,
-    )
-
-    # Build RFC 2822 MIME email bytes and encode as base64url for Gmail `Message.raw`
-    raw_bytes = msg.message().as_bytes()
-    raw_b64 = base64.urlsafe_b64encode(raw_bytes).decode("ascii")
-    payload = json.dumps({"raw": raw_b64}).encode("utf-8")
-
-    api_req = urllib.request.Request(
-        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(api_req, timeout=15) as resp:
-        api_data = json.loads(resp.read().decode("utf-8"))
-    return bool(api_data.get("id"))
-
-
 def _send_email_safe(subject, text_body, html_body, to_list, bcc_list=None):
-    """Dispatch multipart text/HTML email via Gmail REST API v1 or Django EmailBackend."""
+    """Dispatch a multipart text/HTML email without breaking requests if SMTP fails."""
     try:
         msg = EmailMultiAlternatives(
             subject=subject,
@@ -826,93 +760,11 @@ def _send_email_safe(subject, text_body, html_body, to_list, bcc_list=None):
             bcc=bcc_list or [],
         )
         msg.attach_alternative(html_body, "text/html")
-
-        if _is_gmail_api_configured():
-            return _send_via_gmail_api(msg)
-
         msg.send(fail_silently=False)
         return True
     except Exception as exc:
         logger.warning("Email notification skipped/failed: %s", exc)
         return False
-
-
-def send_subscription_confirmation_email(subscriber_email, request=None):
-    """Send welcome confirmation email with upcoming event details when a user subscribes."""
-    events_url = _build_site_events_url(request)
-    today = timezone.localdate()
-    upcoming = list(
-        Event.objects.filter(event_date__gte=today)
-        .select_related("category")
-        .order_by("event_date", "id")[:5]
-    )
-    if not upcoming:
-        upcoming = list(
-            Event.objects.select_related("category")
-            .order_by("-event_date", "-id")[:5]
-        )
-
-    subject = "Subscription Confirmed & Upcoming Events | Kamnath Events"
-
-    event_lines_text = []
-    event_rows_html = []
-    for ev in upcoming:
-        ev_date = ev.event_date.strftime("%d %b %Y") if hasattr(ev.event_date, "strftime") else str(ev.event_date)
-        cat_name = ev.category.category_name if getattr(ev, "category", None) else "Live Event"
-        price_str = f"{ev.price:.0f}" if hasattr(ev, "price") else str(ev.price)
-        event_lines_text.append(f"- {ev.title} ({cat_name}) | {ev_date} | {ev.venue} | Rs. {price_str}")
-        event_rows_html.append(
-            f"<tr>"
-            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#151B2B;font-weight:600;'>{escape(ev.title)}</td>"
-            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#475569;'>{escape(ev_date)}</td>"
-            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#475569;'>{escape(ev.venue)}</td>"
-            f"<td style='padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#B47209;font-weight:700;'>₹{escape(price_str)}</td>"
-            f"</tr>"
-        )
-
-    events_text_block = "\n".join(event_lines_text) if event_lines_text else "Check our Events page for the latest schedule."
-    events_html_block = (
-        f"<table style='width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;margin:14px 0;'>"
-        f"<thead><tr style='background:#FAF2E6;text-align:left;'>"
-        f"<th style='padding:8px 10px;color:#151B2B;'>Event</th>"
-        f"<th style='padding:8px 10px;color:#151B2B;'>Date</th>"
-        f"<th style='padding:8px 10px;color:#151B2B;'>Venue</th>"
-        f"<th style='padding:8px 10px;color:#151B2B;'>Price</th>"
-        f"</tr></thead><tbody>{''.join(event_rows_html)}</tbody></table>"
-        if event_rows_html
-        else ""
-    )
-
-    text_body = (
-        f"Hi there,\n\n"
-        f"Thank you for subscribing to Kamnath Events with {subscriber_email}!\n"
-        f"You have successfully subscribed to our newsletter.\n\n"
-        f"Upcoming Events Details:\n"
-        f"{events_text_block}\n\n"
-        f"Whenever an organizer adds a new live event or updates event details, "
-        f"you will receive an email alert right away.\n\n"
-        f"Explore upcoming events: {events_url}\n\n"
-        f"Warm regards,\nKamnath Events Team"
-    )
-    safe_email = escape(subscriber_email)
-    safe_url = escape(events_url)
-    html_body = f"""
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
-      <h2 style="color:#151B2B;margin-top:0;">Welcome to Kamnath <span style="color:#ECA024;">Events</span>!</h2>
-      <p style="color:#1e293b;font-size:15px;line-height:1.6;">
-        You have <strong>subscribed successfully</strong> with <strong>{safe_email}</strong>.
-      </p>
-      <p style="color:#475569;font-size:14px;line-height:1.6;">
-        Here are our upcoming event details. You will also get instant email alerts whenever our team adds or updates an event:
-      </p>
-      {events_html_block}
-      <a href="{safe_url}" style="display:inline-block;margin-top:10px;padding:10px 20px;background:#ECA024;color:#151B2B;text-decoration:none;border-radius:8px;font-weight:bold;">
-        Browse Upcoming Events
-      </a>
-      <p style="color:#64748b;font-size:12px;margin-top:24px;">Kamnath Events • Official Live Entertainment &amp; Ticketing</p>
-    </div>
-    """
-    return _send_email_safe(subject, text_body, html_body, [subscriber_email])
 
 
 def notify_subscribers_about_event(event, action_type="created", request=None):
@@ -1002,21 +854,7 @@ def subscribe(request):
 
         if not Subscribe.objects.filter(email__iexact=email).exists():
             Subscribe.objects.create(email=email)
-            email_sent = send_subscription_confirmation_email(email, request=request)
-            if email_sent:
-                if (
-                    not _is_gmail_api_configured()
-                    and getattr(settings, "EMAIL_BACKEND", "") == "django.core.mail.backends.console.EmailBackend"
-                ):
-                    message = (
-                        f"Subscribed with {email}! (Add Gmail API or SMTP credentials in .env to send to Gmail inbox.)"
-                    )
-                else:
-                    message = f"You have subscribed successfully! A confirmation email has been sent to {email}."
-            else:
-                message = (
-                    f"Subscribed with {email}, but Gmail delivery failed. Check your .env Gmail API / SMTP credentials."
-                )
+            message = "You have subscribed successfully!"
             if is_ajax:
                 return JsonResponse(
                     {

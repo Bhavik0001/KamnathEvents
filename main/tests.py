@@ -1,10 +1,7 @@
-import base64
-import json
 from datetime import date
 from decimal import Decimal
-from unittest.mock import MagicMock, patch
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 from .models import User, Admin, Category, Event, Booking, Subscribe
 from .views import consolidate_duplicate_bookings
@@ -189,7 +186,7 @@ class BookingConsolidationTests(TestCase):
         self.assertEqual(bad_sub.status_code, 400)
         self.assertEqual(len(mail.outbox), 0)
 
-        # 2. Valid subscription sends welcome email
+        # 2. Valid subscription saves email to DB without triggering email API
         ok_sub = self.client.post(
             reverse("subscribe"),
             {"email": "fan1@example.com"},
@@ -197,13 +194,11 @@ class BookingConsolidationTests(TestCase):
         )
         self.assertEqual(ok_sub.status_code, 200)
         self.assertEqual(ok_sub.json().get("status"), "success")
+        self.assertEqual(ok_sub.json().get("message"), "You have subscribed successfully!")
         self.assertTrue(Subscribe.objects.filter(email="fan1@example.com").exists())
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("Subscription Confirmed", mail.outbox[0].subject)
-        self.assertIn("Music Concerts", mail.outbox[0].body)
-        self.assertEqual(mail.outbox[0].to, ["fan1@example.com"])
+        self.assertEqual(len(mail.outbox), 0)
 
-        # 3. Duplicate subscription does not resend confirmation email
+        # 3. Duplicate subscription returns info status
         dup_sub = self.client.post(
             reverse("subscribe"),
             {"email": "FAN1@example.com"},
@@ -211,7 +206,7 @@ class BookingConsolidationTests(TestCase):
         )
         self.assertEqual(dup_sub.status_code, 200)
         self.assertEqual(dup_sub.json().get("status"), "info")
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 0)
 
         # Add a second subscriber
         Subscribe.objects.create(email="fan2@example.com")
@@ -367,49 +362,6 @@ class BookingConsolidationTests(TestCase):
             {"username": "SuperAdmin", "password": "newadmin123"},
         )
         self.assertEqual(login_resp.status_code, 302)
-
-    @override_settings(
-        GMAIL_API_CLIENT_ID="test-client-id",
-        GMAIL_API_CLIENT_SECRET="test-client-secret",
-        GMAIL_API_REFRESH_TOKEN="test-refresh-token",
-        DEFAULT_FROM_EMAIL="Kamnath Events <sender@gmail.com>",
-    )
-    @patch("main.views.urllib.request.urlopen")
-    def test_gmail_api_subscribe_calling_flow(self, mock_urlopen):
-        token_resp = MagicMock()
-        token_resp.__enter__.return_value.read.return_value = json.dumps(
-            {"access_token": "ya29.mock-access-token"}
-        ).encode("utf-8")
-
-        send_resp = MagicMock()
-        send_resp.__enter__.return_value.read.return_value = json.dumps(
-            {"id": "msg_12345", "threadId": "thr_12345"}
-        ).encode("utf-8")
-
-        mock_urlopen.side_effect = [token_resp, send_resp]
-
-        resp = self.client.post(
-            reverse("subscribe"),
-            {"email": "mobileuser@gmail.com"},
-            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
-        )
-        self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.json().get("status"), "success")
-        self.assertIn("confirmation email has been sent", resp.json().get("message", ""))
-
-        self.assertEqual(mock_urlopen.call_count, 2)
-        first_req = mock_urlopen.call_args_list[0].args[0]
-        second_req = mock_urlopen.call_args_list[1].args[0]
-
-        self.assertEqual(first_req.full_url, "https://oauth2.googleapis.com/token")
-        self.assertEqual(second_req.full_url, "https://gmail.googleapis.com/gmail/v1/users/me/messages/send")
-        self.assertEqual(second_req.headers.get("Authorization"), "Bearer ya29.mock-access-token")
-
-        sent_body = json.loads(second_req.data.decode("utf-8"))
-        decoded_raw = base64.urlsafe_b64decode(sent_body["raw"].encode("ascii")).decode("utf-8", errors="ignore")
-        self.assertIn("mobileuser@gmail.com", decoded_raw)
-        self.assertIn("Subscription Confirmed", decoded_raw)
-        self.assertIn("Music Concerts", decoded_raw)
 
 
 

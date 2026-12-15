@@ -166,14 +166,8 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Email Configuration
-# Priority 1: Google Gmail REST API v1 (OAuth 2.0 HTTPS) when credentials are set in `.env`
-# Priority 2: SMTP when EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are set in `.env`
-# Priority 3: Django Console EmailBackend fallback for local/testing visibility
-GMAIL_API_CLIENT_ID = os.environ.get('GMAIL_API_CLIENT_ID', '')
-GMAIL_API_CLIENT_SECRET = os.environ.get('GMAIL_API_CLIENT_SECRET', '')
-GMAIL_API_REFRESH_TOKEN = os.environ.get('GMAIL_API_REFRESH_TOKEN', '')
-GMAIL_API_SENDER = os.environ.get('GMAIL_API_SENDER', '')
-
+# Uses SMTP when EMAIL_HOST_USER and EMAIL_HOST_PASSWORD are set in `.env`;
+# otherwise falls back safely to Django Console EmailBackend for local visibility.
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 
@@ -191,5 +185,5 @@ else:
 
 DEFAULT_FROM_EMAIL = os.environ.get(
     'DEFAULT_FROM_EMAIL',
-    GMAIL_API_SENDER or EMAIL_HOST_USER or 'Kamnath Events <no-reply@kamnathevents.com>'
+    EMAIL_HOST_USER or 'Kamnath Events <no-reply@kamnathevents.com>'
 )
